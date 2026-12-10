@@ -12,6 +12,9 @@ Convert a single English fraud rule into EXACTLY one JSON object with no markdow
   "stop": boolean
 }
 
+If the input is NOT a valid, unambiguous English fraud rule (for example, gibberish, placeholder text like "uncompiled", missing a clear condition or decision, or referencing facts/concepts not in the keyword table), do NOT guess or invent a rule. Instead, output EXACTLY:
+{"error": "UNCOMPILABLE"}
+
 Condition grammar:
 - { "fact": "<keyword>", "op": "<op>", "value": <value> } (omit "value" for "is_missing")
 - { "all": [<condition>, ...] }
@@ -46,12 +49,19 @@ function stripJsonFences(raw: string): string {
 
 function parseJsonResponse(content: string): ParsedNaturalRule | null {
   try {
-    const parsed = JSON.parse(stripJsonFences(content)) as ParsedNaturalRule;
+    const parsed = JSON.parse(stripJsonFences(content)) as
+      | (ParsedNaturalRule & { error?: unknown })
+      | { error?: unknown };
+    if (!parsed || typeof parsed !== "object" || "error" in parsed && parsed.error) {
+      return null;
+    }
     if (
-      parsed &&
-      typeof parsed === "object" &&
+      "when" in parsed &&
       parsed.when &&
+      typeof parsed.when === "object" &&
+      "then" in parsed &&
       parsed.then &&
+      typeof parsed.then === "object" &&
       typeof parsed.stop === "boolean"
     ) {
       return parsed;
@@ -163,6 +173,12 @@ export async function compileNaturalRuleWithLLM(
   ruleText: string,
   timeoutMs = DEFAULT_TIMEOUT_MS
 ): Promise<ParsedNaturalRule | null> {
+  // A valid English fraud rule needs at least a condition and a decision;
+  // reject trivial placeholders (e.g. "uncompiled") before calling an LLM.
+  if (ruleText.trim().split(/\s+/).length < 3) {
+    return null;
+  }
+
   try {
     const geminiKey =
       process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
