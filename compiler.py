@@ -266,6 +266,8 @@ class RuleCompiler:
             "generationConfig": gen_cfg,
         }
         resp = await asyncio.to_thread(self._post_sync, url, headers, payload, timeout)
+        if resp.status_code in (429, 503):
+            raise CompilationError(f"TRANSIENT {model} HTTP {resp.status_code}")
         if resp.status_code != 200:
             raise CompilationError(f"Gemini {model} HTTP {resp.status_code}: {resp.text[:250]}")
         data = resp.json()
@@ -279,7 +281,7 @@ class RuleCompiler:
         or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
         if not or_key:
             raise CompilationError("OPENROUTER_API_KEY not set")
-        model = os.environ.get("OPENROUTER_MODEL", "google/gemini-3.5-flash-lite")
+        model = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
         payload = {
             "model": model,
             "temperature": 0,
@@ -296,6 +298,8 @@ class RuleCompiler:
             payload,
             timeout,
         )
+        if resp.status_code in (429, 503):
+            raise CompilationError(f"TRANSIENT {model} HTTP {resp.status_code}")
         if resp.status_code != 200:
             raise CompilationError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:250]}")
         data = resp.json()
@@ -330,27 +334,51 @@ class RuleCompiler:
             return []
         items = [{"idx": i, "text": t} for i, t in enumerate(texts)]
         primary = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        or_key = os.environ.get("OPENROUTER_API_KEY", "").strip() 
+        or_model = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
 
-        attempts = [
-            ("gemini", primary, 3.0),
-            ("gemini", "gemini-3.5-flash", 2.5),
-            ("gemini", "gemini-2.5-flash", 2.0),
-            ("gemini", "gemini-3.1-flash-lite", 2.0),
-        ]
-        if os.environ.get("OPENROUTER_API_KEY", "").strip():
-            attempts.append(("openrouter", "", 2.0))
+        attempts = []
+        if self._next_gemini_key():
+            attempts.extend([
+                ("gemini", primary, 3.0),
+                ("gemini", "gemini-3.5-flash", 2.5),
+                ("gemini", "gemini-2.5-flash", 2.0),
+                ("gemini", "gemini-3.1-flash-lite", 2.0),
+            ])
+        attempts.append(("openrouter", or_model, 6.0))
 
         last_err: Optional[Exception] = None
-        for idx, (provider, model, timeout) in enumerate(attempts):
+        for provider, model, to in attempts:
             try:
                 if provider == "gemini":
-                    return await self._call_gemini_batch(items, model, timeout)
-                return await self._call_openrouter_batch(items, timeout)
-            except Exception as e:
-                print(f"[COMPILER_ERROR] attempt={idx} provider={provider} model={model}: {e}", flush=True)
-                last_err = e
-                if idx < len(attempts) - 1:
-                    await asyncio.sleep(0.1)
+                    return await self._call_gemini_batch(items, model=model, timeout=to)
+                payload = {
+                    "model": model,
+                    "temperature": 0,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
+                    ],
+                }
+                resp = await asyncio.to_thread(
+                    self._post_sync,
+                    OPENROUTER_URL,
+                    {"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                    payload,
+                    to,
+                )
+                if resp.status_code in (429, 503):
+                    raise CompilationError(f"TRANSIENT {model} HTTP {resp.status_code}")
+                if resp.status_code != 200:
+                    raise CompilationError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:250]}")
+                data = resp.json()
+                raw = _strip_fences(data["choices"][0]["message"]["content"])
+                parsed = json.loads(raw)
+                return self._parse_batch_response(parsed, len(items))
+            except Exception as exc:
+                last_err = exc
+                print(f"[COMPILER_ERROR] attempt provider={provider} model={model}: {exc}")
+                continue
 
         raise CompilationError(f"Batch compilation failed: {last_err}")
 
