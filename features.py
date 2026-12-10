@@ -184,7 +184,7 @@ def _build_feature_specs() -> Dict[str, Dict[str, Any]]:
         },
         "f.small_card_10m": {
             "kind": "count", "types": {"CARD_TXN"}, "key": "card_id",
-            "window": 10, "inc": False,
+            "window": 10, "inc": True,
             "filter": lambda e: _is_int(e.get("amount")) and e["amount"] <= 100,
         },
         "f.tr_max_60m": {
