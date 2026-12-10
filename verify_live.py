@@ -206,7 +206,7 @@ r = post("/decide", json={
     "config": {
         "night_start": "2026-12-10T23:00:00+06:00",
         "night_end": "2026-12-11T04:00:00+06:00",
-        "hold_capacity_per_hour": 5, "gap_timeout_ms": 3000,
+        "hold_capacity_per_hour": 5, "gap_timeout_ms": 8000,
         "accounts": [{"account_id": "A-RUSH", "customer_id": "C-RUSH", "balance": 50000}],
         "rules": {"version": "R-RUSH", "default": {"decision": "APPROVE", "reason": "NONE"}, "rules": []}
     }
