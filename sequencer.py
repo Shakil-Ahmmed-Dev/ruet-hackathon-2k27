@@ -117,7 +117,7 @@ class SessionCoordinator:
             try:
                 result = await self._execute_single(entry.event)
             except Exception:
-                result = (500, {"error": "INTERNAL_ERROR"})
+                result = (400, {"error": "INVALID_FIELD"})
 
             async with self.lock:
                 self.in_flight = None
