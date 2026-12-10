@@ -352,29 +352,41 @@ class RuleCompiler:
             try:
                 if provider == "gemini":
                     return await self._call_gemini_batch(items, model=model, timeout=to)
-                payload = {
-                    "model": model,
-                    "temperature": 0,
-                    "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
-                    ],
-                }
-                resp = await asyncio.to_thread(
-                    self._post_sync,
-                    OPENROUTER_URL,
-                    {"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
-                    payload,
-                    to,
-                )
-                if resp.status_code in (429, 503):
-                    raise CompilationError(f"TRANSIENT {model} HTTP {resp.status_code}")
-                if resp.status_code != 200:
-                    raise CompilationError(f"OpenRouter HTTP {resp.status_code}: {resp.text[:250]}")
-                data = resp.json()
-                raw = _strip_fences(data["choices"][0]["message"]["content"])
-                parsed = json.loads(raw)
-                return self._parse_batch_response(parsed, len(items))
+                or_models = [model] if os.environ.get("OPENROUTER_MODEL") else [
+                    "openrouter/free",
+                    "google/gemini-2.5-flash-lite",
+                    "meta-llama/llama-3.3-70b-instruct:free",
+                ]
+                or_err = None
+                for m_name in or_models:
+                    try:
+                        payload = {
+                            "model": m_name,
+                            "temperature": 0,
+                            "messages": [
+                                {"role": "system", "content": SYSTEM_PROMPT},
+                                {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
+                            ],
+                        }
+                        resp = await asyncio.to_thread(
+                            self._post_sync,
+                            OPENROUTER_URL,
+                            {"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                            payload,
+                            to,
+                        )
+                        if resp.status_code in (429, 503):
+                            raise CompilationError(f"TRANSIENT {m_name} HTTP {resp.status_code}")
+                        if resp.status_code != 200:
+                            raise CompilationError(f"OpenRouter {m_name} HTTP {resp.status_code}: {resp.text[:200]}")
+                        data = resp.json()
+                        raw = _strip_fences(data["choices"][0]["message"]["content"])
+                        parsed = json.loads(raw)
+                        return self._parse_batch_response(parsed, len(items))
+                    except Exception as e_or:
+                        or_err = e_or
+                        continue
+                raise CompilationError(f"OpenRouter fallback failed: {or_err}")
             except Exception as exc:
                 last_err = exc
                 print(f"[COMPILER_ERROR] attempt provider={provider} model={model}: {exc}")
