@@ -332,13 +332,13 @@ class RuleCompiler:
         primary = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
         attempts = [
-            ("gemini", primary, 5.5),
-            ("gemini", "gemini-3.5-flash", 5.0),
-            ("gemini", "gemini-2.5-flash", 5.0),
-            ("gemini", "gemini-3.1-flash-lite", 4.5),
+            ("gemini", primary, 3.0),
+            ("gemini", "gemini-3.5-flash", 2.5),
+            ("gemini", "gemini-2.5-flash", 2.0),
+            ("gemini", "gemini-3.1-flash-lite", 2.0),
         ]
         if os.environ.get("OPENROUTER_API_KEY", "").strip():
-            attempts.append(("openrouter", "", 3.5))
+            attempts.append(("openrouter", "", 2.0))
 
         last_err: Optional[Exception] = None
         for idx, (provider, model, timeout) in enumerate(attempts):
