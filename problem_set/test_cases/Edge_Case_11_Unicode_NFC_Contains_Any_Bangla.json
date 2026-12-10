@@ -36,7 +36,7 @@
         "id": "R-UNI-01",
         "priority": 10,
         "enabled": true,
-        "text": "If the memo contains any of these, ignoring case: \"cafÃ©\", \"à¦Ÿà¦¾à¦•à¦¾\", then hold it for the analysts as a social engineering scam, and don't check any further rules."
+        "text": "If the memo contains any of these, ignoring case: \"café\", \"টাকা\", then hold it for the analysts as a social engineering scam, and don't check any further rules."
        },
        {
         "id": "R-UNI-02",
@@ -86,7 +86,7 @@
      "name": "Cafe",
      "first_seen": null
     },
-    "memo": "Urgent Taka at CafeÌ à¦¬à¦¿à¦•à¦¾à¦¶"
+    "memo": "Urgent Taka at Café বিকাশ"
    },
    "wave": "seq",
    "status": 200,
@@ -101,7 +101,7 @@
     "actions": [],
     "balance_after": 47000,
     "facts": {},
-    "explanation": "HOLD by R-UNI-01; NFD memo matches NFC 'cafÃ©' after NFC normalization."
+    "explanation": "HOLD by R-UNI-01; NFD memo matches NFC 'café' after NFC normalization."
    }
   },
   {
