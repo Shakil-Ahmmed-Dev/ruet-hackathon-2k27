@@ -117,6 +117,8 @@ function parseValueToken(raw: string): unknown {
   if (/^expat[\s_]+family(?:\s+customers?)?$|^EXPAT_FAMILY$/i.test(s)) return "EXPAT_FAMILY";
   if (/^general(?:\s+customers?)?$|^GENERAL$/i.test(s)) return "GENERAL";
   if (/^aged 60 or more$|^60\+$/i.test(s)) return "60+";
+  const ageRangeMatch = /^(18|26|36|46)\s+to\s+(25|35|45|59)$/i.exec(s);
+  if (ageRangeMatch) return `${ageRangeMatch[1]}-${ageRangeMatch[2]}`;
   if (/^(18-25|26-35|36-45|46-59|60\+)$/.test(s)) return s;
   if (/^ONLINE$|^online$/i.test(s)) return "ONLINE";
   if (/^POS$|^point of sale$/i.test(s)) return "POS";
@@ -191,7 +193,7 @@ function matchFactKeyword(phrase: string): string | null {
     if (/60\s+minutes/.test(p) && /customer/.test(p)) return "f.cash_count_60m";
     if (/10\s+minutes/.test(p)) return "f.cashouts_10m";
   }
-  if (/different\s+(?:senders|accounts).*same\s+payee/.test(p)) {
+  if (/different\s+(?:sender\s+)?(?:senders|accounts).*same\s+payee/.test(p)) {
     if (/15\s+minutes/.test(p)) return "f.senders_15m";
     if (/30\s+minutes/.test(p)) return "f.cp_senders_30m";
     if (/60\s+minutes/.test(p)) {
@@ -210,8 +212,14 @@ function matchFactKeyword(phrase: string): string | null {
   }
   if (/minutes?\s+since.*successful\s+login/.test(p)) return "f.mins_since_login";
   if (/last(?:est)?\s+transfer.*memo/.test(p)) return "f.last_memo";
-  if (/last(?:est)?.*(?:transfer|cash-out).*memo/.test(p)) return "f.last_out_memo";
+  if (/last(?:est)?.*(?:outgoing\s+payment|transfer\s+or\s+cash-out|transfer|cash-out).*memo/.test(p)) return "f.last_out_memo";
   if (/largest.*transfer.*60\s+minutes/.test(p)) return "f.tr_max_60m";
+  if (/(?:sum|total\s+amount).*transfers?\s+to\s+new\s+payees?.*90\s+minutes/.test(p)) {
+    return "f.out_new_sum_90m";
+  }
+  if (/(?:sum|total\s+amount).*transfers?\s+or\s+logins?.*60\s+minutes/.test(p)) {
+    return "f.cust_amt_60m";
+  }
 
   // Built-in facts
   if (/payee.*never\s+paid\s+before|never\s+paid\s+this\s+payee|whether\s+the\s+payee\s+is\s+new|\bpayee\s+is\s+new\b/.test(p)) {
@@ -303,9 +311,22 @@ function parseLeafCondition(clause: string): Condition | null {
     }
   }
 
-  // Special phrasing: "the payee is new"
+  // Special phrasing: "the payee is new" / "the payee is not new"
   if (/^(?:the\s+)?payee\s+is\s+new$/i.test(s)) {
     return { fact: "counterparty.is_new", op: "eq", value: true };
+  }
+  if (/^(?:the\s+)?payee\s+is\s+not\s+new$/i.test(s)) {
+    return { fact: "counterparty.is_new", op: "eq", value: false };
+  }
+
+  // Special phrasing: "the customer is in segment <segment>"
+  const segmentMatch = /^(?:the\s+)?customer\s+is\s+in\s+segment\s+(.+)$/i.exec(s);
+  if (segmentMatch) {
+    return {
+      fact: "event.customer.segment",
+      op: "eq",
+      value: parseValueToken(segmentMatch[1]),
+    };
   }
 
   // Special phrasing: "the customer has used 2 or more different devices to log in in the 60 minutes before this event"
@@ -357,16 +378,16 @@ function parseLeafCondition(clause: string): Condition | null {
 
   // Generic "<fact phrase> <operator phrase> <value>"
   const patterns: Array<[RegExp, Operator, boolean, boolean]> = [
-    [/^(.+?)\s+is\s+missing\s+or\s+null$/i, "is_missing", false, true],
+    [/^(.+)\s+is\s+missing\s+or\s+null$/i, "is_missing", false, true],
     [/^(.+?)\s+contains\s+any\s+of\s+these,\s+ignoring\s+case:\s*(.+)$/i, "contains_any", true, true],
     [/^(.+?)\s+is\s+one\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "in", true, true],
     [/^(.+?)\s+is\s+none\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "not_in", true, true],
-    [/^(.+?)\s+(?:is\s+not\s+equal\s+to|is\s+something\s+other\s+than)\s+(.+)$/i, "neq", true, true],
-    [/^(.+?)\s+(?:is\s+equal\s+to|equals)\s+(.+)$/i, "eq", true, true],
-    [/^(.+?)\s+(?:is|was)\s+(?:at\s+least\s+(.+)|(.+?)\s+or\s+more)$/i, "gte", true, true],
-    [/^(.+?)\s+(?:is|was)\s+(?:no\s+more\s+than\s+(.+)|(.+?)\s+or\s+less)$/i, "lte", true, true],
-    [/^(.+?)\s+(?:is|was)\s+(?:more|greater)\s+than\s+(.+)$/i, "gt", true, true],
-    [/^(.+?)\s+(?:is|was)\s+less\s+than\s+(.+)$/i, "lt", true, true],
+    [/^(.+)\s+(?:is\s+not\s+equal\s+to|is\s+something\s+other\s+than)\s+(.+)$/i, "neq", true, true],
+    [/^(.+)\s+(?:is\s+equal\s+to|equals)\s+(.+)$/i, "eq", true, true],
+    [/^(.+)\s+(?:is|was)\s+(?:at\s+least\s+(.+)|(.+?)\s+or\s+more)$/i, "gte", true, true],
+    [/^(.+)\s+(?:is|was)\s+(?:no\s+more\s+than\s+(.+)|(.+?)\s+or\s+less)$/i, "lte", true, true],
+    [/^(.+)\s+(?:is|was)\s+(?:more|greater)\s+than\s+(.+)$/i, "gt", true, true],
+    [/^(.+)\s+(?:is|was)\s+less\s+than\s+(.+)$/i, "lt", true, true],
     [/^(.+?)\s+(?:is|was)\s+(.+)$/i, "eq", true, false],
     [/^(.+)\s+(?:is|was)\s+(.+)$/i, "eq", true, false],
   ];
@@ -374,6 +395,9 @@ function parseLeafCondition(clause: string): Condition | null {
   for (const [re, op, hasValue, allowUnknown] of patterns) {
     const m = re.exec(s);
     if (!m) continue;
+    if (hasTopLevelComma(m[1]) || /\b(?:either|both|all of these|any one of these)\b/i.test(m[1])) {
+      continue;
+    }
     let fact = matchFactKeyword(m[1]);
     if (!fact) {
       if (allowUnknown && !/\b(?:and|or)\b/i.test(m[1])) {
@@ -495,6 +519,88 @@ function splitTopLevel(
   return parts.length > 1 ? parts.filter(Boolean) : null;
 }
 
+function splitTopLevelCommas(text: string): string[] {
+  const parts: string[] = [];
+  let q = false;
+  let pDepth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') q = !q;
+    else if (!q && ch === "(") pDepth++;
+    else if (!q && ch === ")") pDepth = Math.max(0, pDepth - 1);
+    else if (!q && pDepth === 0 && ch === "," && text[i + 1] === " ") {
+      parts.push(text.slice(start, i).trim());
+      start = i + 2;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+function splitBinaryAtTopLevel(
+  inner: string,
+  separator: "and" | "or"
+): [Condition, Condition] | null {
+  const re =
+    separator === "and"
+      ? /,?\s+(?:and\s+on\s+top\s+of\s+both\s+of\s+those|and)\s+/gi
+      : /,?\s+or\s+/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(inner)) !== null) {
+    const prefix = inner.slice(0, match.index);
+    let q = false;
+    let pDepth = 0;
+    for (const c of prefix) {
+      if (c === '"') q = !q;
+      else if (!q && c === "(") pDepth++;
+      else if (!q && c === ")") pDepth = Math.max(0, pDepth - 1);
+    }
+    if (!q && pDepth === 0) {
+      const leftStr = prefix.trim();
+      const rightStr = inner.slice(match.index + match[0].length).trim();
+      if (!leftStr || !rightStr) continue;
+      const left = parseConditionPhrase(leftStr);
+      if (!left) continue;
+      const right = parseConditionPhrase(rightStr);
+      if (right) {
+        return [left, right];
+      }
+    }
+  }
+  return null;
+}
+
+function parseListGroup(body: string): Condition[] | null {
+  const rawParts = splitTopLevelCommas(body);
+  if (rawParts.length === 0) return null;
+
+  const items: Condition[] = [];
+  let i = 0;
+  while (i < rawParts.length) {
+    let part = rawParts[i].replace(/^(?:and|or)\s+/i, "").trim();
+    // If this part opens a nested "all of these:" / "any one of these:", it owns the remaining parts
+    if (/^(?:it\s+is\s+not\s+the\s+case\s+that\s+)?(?:all\s+of\s+these|any\s+one\s+of\s+these):/i.test(part)) {
+      const rest = rawParts.slice(i).join(", ").replace(/^(?:and|or)\s+/i, "").trim();
+      const parsed = parseConditionPhrase(rest);
+      if (!parsed) return null;
+      items.push(parsed);
+      break;
+    }
+
+    let parsed = parseConditionPhrase(part);
+    while (!parsed && i + 1 < rawParts.length) {
+      i++;
+      part = `${part}, ${rawParts[i]}`;
+      parsed = parseConditionPhrase(part);
+    }
+    if (!parsed) return null;
+    items.push(parsed);
+    i++;
+  }
+  return items.length > 0 ? items : null;
+}
+
 function parseConditionPhrase(raw: string): Condition | null {
   const s = raw.trim().replace(/^,\s*/, "").replace(/,\s*$/, "");
   if (!s) return null;
@@ -514,27 +620,39 @@ function parseConditionPhrase(raw: string): Condition | null {
     }
   }
 
+  // "all of these: A, B, ..."
+  const allOfTheseMatch = /^all\s+of\s+these:\s*(.+)$/i.exec(s);
+  if (allOfTheseMatch) {
+    const items = parseListGroup(allOfTheseMatch[1]);
+    if (items) {
+      return { all: items };
+    }
+  }
+
+  // "any one of these: A, B, ..."
+  const anyOfTheseMatch = /^any\s+one\s+of\s+these:\s*(.+)$/i.exec(s);
+  if (anyOfTheseMatch) {
+    const items = parseListGroup(anyOfTheseMatch[1]);
+    if (items) {
+      return { any: items };
+    }
+  }
+
   // "either A or B"
-  if (/^either\s+/i.test(s) && !/\band\b/i.test(s)) {
+  if (/^either\s+/i.test(s)) {
     const inner = s.replace(/^either\s+/i, "");
-    const orParts = splitTopLevel(inner, "or");
-    if (orParts) {
-      const children = orParts.map((p) => parseConditionPhrase(p));
-      if (children.every((c): c is Condition => c !== null)) {
-        return { any: children };
-      }
+    const pair = splitBinaryAtTopLevel(inner, "or");
+    if (pair) {
+      return { any: pair };
     }
   }
 
   // "both A and B"
-  if (/^both\s+/i.test(s) && !/\bor\b/i.test(s)) {
+  if (/^both\s+/i.test(s)) {
     const inner = s.replace(/^both\s+/i, "");
-    const andParts = splitTopLevel(inner, "and");
-    if (andParts) {
-      const children = andParts.map((p) => parseConditionPhrase(p));
-      if (children.every((c): c is Condition => c !== null)) {
-        return { all: children };
-      }
+    const pair = splitBinaryAtTopLevel(inner, "and");
+    if (pair) {
+      return { all: pair };
     }
   }
 
