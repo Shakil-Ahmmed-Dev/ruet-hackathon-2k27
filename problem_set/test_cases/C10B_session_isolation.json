@@ -1,0 +1,127 @@
+{
+  "night": "C10B",
+  "path": "main",
+  "waves": [],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Second independent session for C10 isolation case. Must not share balances, frozen flags, holds, rules or history with C10A.",
+  "coverage": [
+    "session isolation",
+    "independent opening balance",
+    "independent event sequence"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C10B",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-15",
+              "customer_id": "C-15",
+              "balance": 20000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "VAL",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer amount is 10000 Taka or more, hold it as mule activity and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C10B",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-15",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-15",
+        "amount": 12000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-15",
+          "bank": "Other Bank",
+          "name": "Payee X-15",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "VAL"
+        ],
+        "actions": [],
+        "balance_after": 8000,
+        "facts": {},
+        "explanation": "HOLD by VAL."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C10B",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ]
+}

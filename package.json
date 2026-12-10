@@ -4,7 +4,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/decide.test.ts",
-    "test:cases": "tsx --test tests/test_cases.test.ts"
+    "test:cases": "tsx --test tests/test_cases.test.ts",
+    "curl:cases": "tsx scripts/curl-test.ts"
   },
   "dependencies": {
     "hono": "^5.0.0"

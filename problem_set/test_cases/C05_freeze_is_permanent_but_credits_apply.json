@@ -1,0 +1,216 @@
+{
+  "night": "C05_freeze_is_permanent_but_credits_apply",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Decline+freeze must freeze for the remainder of the night; money-in is still credited while frozen; subsequent money-out short-circuits before rule evaluation.",
+  "coverage": [
+    "freeze action",
+    "frozen account pipeline precedence",
+    "incoming credit to frozen account",
+    "no rules/facts on pipeline short-circuit"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C05",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-6",
+              "customer_id": "C-6",
+              "balance": 30000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "FZ",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer amount is 20000 Taka or more and the payee is new, decline it as account takeover, freeze the account, and don’t check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C05",
+        "seq": 2,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-6",
+        "amount": 22000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-6",
+          "bank": "Other Bank",
+          "name": "Payee X-6",
+          "first_seen": null
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "FZ"
+        ],
+        "actions": [
+          {
+            "type": "FREEZE",
+            "account_id": "A-6"
+          }
+        ],
+        "balance_after": 30000,
+        "facts": {
+          "counterparty.is_new": true
+        },
+        "explanation": "DECLINE by FZ and freeze."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C05",
+        "seq": 3,
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "ts": "2026-12-10T22:03:00+06:00",
+        "type": "SALARY_CREDIT",
+        "customer": {
+          "id": "C-6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-6",
+        "amount": 5000,
+        "source": "Employer Ltd"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 35000,
+        "explanation": "APPROVE salary credit."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C05",
+        "seq": 4,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-6",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-7",
+          "bank": "Other Bank",
+          "name": "Payee X-7",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "ACCOUNT_FROZEN"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 35000,
+        "explanation": "DECLINE due to ACCOUNT_FROZEN."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C05",
+        "seq": 5,
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "ts": "2026-12-10T22:05:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

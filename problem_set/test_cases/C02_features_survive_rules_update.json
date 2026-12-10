@@ -1,0 +1,266 @@
+{
+  "night": "C02_features_survive_rules_update",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "A rule update begins using history accumulated under the previous ruleset; tests inclusive time windows, failed-login counts, minutes-since rounding and distinct-device history.",
+  "coverage": [
+    "history across RULES_UPDATE",
+    "failed_logins_30m/45m",
+    "mins_since_fail",
+    "devices_60m",
+    "feature facts on money event"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-2",
+              "customer_id": "C-2",
+              "balance": 60000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "H1",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the number of failed logins for this customer in the 30 minutes before this event is 2 or more, and the minutes since the latest failed login for this customer is 5 or less, hold it as account takeover and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-2",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D2",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 3,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-2",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D2",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 4,
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "ts": "2026-12-10T22:06:00+06:00",
+        "type": "RULES_UPDATE",
+        "rules": {
+          "version": "C02B",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "H2",
+              "priority": 10,
+              "enabled": true,
+              "text": "If the number of failed logins for this customer in the 45 minutes before this event is 2 or more, and the minutes since the latest failed login for this customer is 5 or less, and the customer has used 2 or more different devices to log in in the 60 minutes before this event, hold it as account takeover and keep checking the rest."
+            }
+          ]
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 5,
+        "received_at": "2026-12-10T22:08:00+06:00",
+        "ts": "2026-12-10T22:08:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-2",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D3",
+        "geo": "Dhaka",
+        "success": true
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 6,
+        "received_at": "2026-12-10T22:09:00+06:00",
+        "ts": "2026-12-10T22:09:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-2",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-2",
+        "amount": 7000,
+        "rail": "NPSB",
+        "device_id": "D3",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-2",
+          "bank": "Other Bank",
+          "name": "Payee X-2",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "H2"
+        ],
+        "actions": [],
+        "balance_after": 53000,
+        "facts": {
+          "f.failed_logins_45m": 2,
+          "f.mins_since_fail": 5,
+          "f.devices_60m": 2
+        },
+        "explanation": "HOLD by H2."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C02",
+        "seq": 7,
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "ts": "2026-12-10T22:10:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

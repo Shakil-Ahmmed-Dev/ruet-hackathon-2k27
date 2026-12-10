@@ -1,0 +1,285 @@
+{
+  "night": "C03_internal_ledger_and_verdicts",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Exercises held INTERNAL transfer reservation, LEGIT capture and destination credit, FRAUD release, payee fraud propagation, and subsequent payee screening.",
+  "coverage": [
+    "available balance reservations",
+    "internal transfer destination credit",
+    "analyst LEGIT/FRAUD",
+    "fraud-confirmed payee state",
+    "money ledger"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-3",
+              "customer_id": "C-3",
+              "balance": 40000
+            },
+            {
+              "account_id": "A-4",
+              "customer_id": "C-4",
+              "balance": 10000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "L1",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer rail is INTERNAL and the transfer amount is 5000 Taka or more, hold it as mule activity and keep checking the rest."
+              },
+              {
+                "id": "L2",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the payee has been confirmed by the bank analysts as a fraudster, decline it as mule activity and don’t check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-3",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-3",
+        "amount": 8000,
+        "rail": "INTERNAL",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-4",
+          "bank": "Other Bank",
+          "name": "Payee A-4",
+          "first_seen": null
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "L1"
+        ],
+        "actions": [],
+        "balance_after": 32000,
+        "facts": {
+          "counterparty.confirmed_fraud": false
+        },
+        "explanation": "HOLD by L1."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 2,
+        "verdict": "LEGIT"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 4,
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "ts": "2026-12-10T22:03:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-3",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-3",
+        "amount": 6000,
+        "rail": "INTERNAL",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-4",
+          "bank": "Other Bank",
+          "name": "Payee A-4",
+          "first_seen": null
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "L1"
+        ],
+        "actions": [],
+        "balance_after": 26000,
+        "facts": {
+          "counterparty.confirmed_fraud": false
+        },
+        "explanation": "HOLD by L1."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 5,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 4,
+        "verdict": "FRAUD"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 6,
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "ts": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-3",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-3",
+        "amount": 5000,
+        "rail": "INTERNAL",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-4",
+          "bank": "Other Bank",
+          "name": "Payee A-4",
+          "first_seen": null
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "L1",
+          "L2"
+        ],
+        "actions": [],
+        "balance_after": 32000,
+        "facts": {
+          "counterparty.confirmed_fraud": true
+        },
+        "explanation": "DECLINE by L1, L2."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C03",
+        "seq": 7,
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "ts": "2026-12-10T22:06:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

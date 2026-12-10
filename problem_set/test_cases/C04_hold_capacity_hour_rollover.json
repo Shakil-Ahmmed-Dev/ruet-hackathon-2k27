@@ -1,0 +1,315 @@
+{
+  "night": "C04_hold_capacity_hour_rollover",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Capacity is per Dhaka clock hour and only final HOLD consumes it. A single-slot capacity is deliberately exceeded, then resets at the next hour.",
+  "coverage": [
+    "hold capacity",
+    "hour bucket boundary",
+    "holds remain consumed after resolution"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 1,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-5",
+              "customer_id": "C-5",
+              "balance": 50000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "HC",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer amount is 1000 Taka or more, hold it as social engineering scam and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 2,
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "ts": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-5",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-5",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-5",
+          "bank": "Other Bank",
+          "name": "Payee X-5",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "send 2"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "HC"
+        ],
+        "actions": [],
+        "balance_after": 49000,
+        "facts": {},
+        "explanation": "HOLD by HC."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 3,
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "ts": "2026-12-10T22:10:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-5",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-5",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-5",
+          "bank": "Other Bank",
+          "name": "Payee X-5",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "send 3"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "HC"
+        ],
+        "actions": [],
+        "balance_after": 48000,
+        "facts": {},
+        "explanation": "APPROVE due to HOLD_CAPACITY_EXCEEDED."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 4,
+        "received_at": "2026-12-10T22:59:00+06:00",
+        "ts": "2026-12-10T22:59:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-5",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-5",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-5",
+          "bank": "Other Bank",
+          "name": "Payee X-5",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "send 4"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "HC"
+        ],
+        "actions": [],
+        "balance_after": 47000,
+        "facts": {},
+        "explanation": "APPROVE due to HOLD_CAPACITY_EXCEEDED."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 5,
+        "received_at": "2026-12-10T23:00:00+06:00",
+        "ts": "2026-12-10T23:00:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-5",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-5",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-5",
+          "bank": "Other Bank",
+          "name": "Payee X-5",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "send 5"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "HC"
+        ],
+        "actions": [],
+        "balance_after": 46000,
+        "facts": {},
+        "explanation": "HOLD by HC."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 6,
+        "received_at": "2026-12-10T23:01:00+06:00",
+        "ts": "2026-12-10T23:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-5",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-5",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-5",
+          "bank": "Other Bank",
+          "name": "Payee X-5",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "send 6"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "HC"
+        ],
+        "actions": [],
+        "balance_after": 45000,
+        "facts": {},
+        "explanation": "APPROVE due to HOLD_CAPACITY_EXCEEDED."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C04",
+        "seq": 7,
+        "received_at": "2026-12-10T23:02:00+06:00",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": [
+    "Expected decision for the second and later same-hour holds becomes APPROVE with reason HOLD_CAPACITY_EXCEEDED; matched_rules still contains HC. At minute 60 the next hour has fresh capacity."
+  ]
+}

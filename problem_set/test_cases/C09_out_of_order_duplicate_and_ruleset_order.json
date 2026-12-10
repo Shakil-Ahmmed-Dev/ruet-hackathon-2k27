@@ -1,0 +1,301 @@
+{
+  "night": "C09_out_of_order_duplicate_and_ruleset_order",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Reorders an event wave, verifies seq-based processing rather than arrival order, replays a duplicate after rules update, and confirms duplicate response immutability.",
+  "coverage": [
+    "out-of-order wave",
+    "gap timeout",
+    "seq ordering",
+    "duplicate exact response replay",
+    "ruleset update order",
+    "late duplicate after processing"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-13",
+              "customer_id": "C-13",
+              "balance": 40000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "OO",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the number of failed logins for this customer in the 20 minutes before this event is 1 or more, hold it as account takeover and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-13",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D13",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-13",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-13",
+        "amount": 2000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-13",
+          "bank": "Other Bank",
+          "name": "Payee X-13",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "ooo",
+      "block": 0,
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "OO"
+        ],
+        "actions": [],
+        "balance_after": 38000,
+        "facts": {
+          "f.failed_logins_20m": 1
+        },
+        "explanation": "HOLD by OO."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 4,
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "ts": "2026-12-10T22:03:00+06:00",
+        "type": "RULES_UPDATE",
+        "rules": {
+          "version": "C09B",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "OO2",
+              "priority": 10,
+              "enabled": true,
+              "text": "If the number of failed logins for this customer in the 20 minutes before this event is 1 or more, decline it as account takeover and keep checking the rest."
+            }
+          ]
+        }
+      },
+      "wave": "ooo",
+      "block": 0,
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 5,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-13",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-13",
+        "amount": 3000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-14",
+          "bank": "Other Bank",
+          "name": "Payee X-14",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "OO2"
+        ],
+        "actions": [],
+        "balance_after": 38000,
+        "facts": {
+          "f.failed_logins_20m": 1
+        },
+        "explanation": "DECLINE by OO2."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-13",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-13",
+        "amount": 2000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-13",
+          "bank": "Other Bank",
+          "name": "Payee X-13",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "OO"
+        ],
+        "actions": [],
+        "balance_after": 38000,
+        "facts": {
+          "f.failed_logins_20m": 1
+        },
+        "explanation": "HOLD by OO."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C09",
+        "seq": 6,
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "ts": "2026-12-10T22:05:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": [
+    "Wave metadata follows Night 0 convention. The duplicate delivery for seq=3 must replay the original HOLD response even though ruleset C09B is now live."
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "night": "C10A",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Pipeline precedence (insufficient funds before rules) and state isolation between concurrent nights; the same rules and similar events produce independent balances.",
+  "coverage": [
+    "funds check precedes rule engine",
+    "matched_rules empty on pipeline decline",
+    "balance unchanged on decline",
+    "session isolation",
+    "multiple session IDs"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C10A",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-14",
+              "customer_id": "C-14",
+              "balance": 5000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "VAL",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer amount is 10000 Taka or more, hold it as mule activity and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C10A",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-14",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-14",
+        "amount": 0,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-14",
+          "bank": "Other Bank",
+          "name": "Payee X-14",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "test_annotation": {
+        "expected_http": 400,
+        "expected_error": "INVALID_FIELD",
+        "does_not_consume_seq": true
+      },
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C10A",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-14",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-14",
+        "amount": 7000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-14",
+          "bank": "Other Bank",
+          "name": "Payee X-14",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "payment"
+      },
+      "wave": "seq",
+      "test_annotation": {
+        "retry_of_invalid_seq": 2,
+        "expected_http": 200
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "INSUFFICIENT_FUNDS"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000,
+        "explanation": "DECLINE due to INSUFFICIENT_FUNDS."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C10A",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": [
+    "Additional independent session is in companion file C10_session_B.json to make the isolation test explicit."
+  ]
+}
