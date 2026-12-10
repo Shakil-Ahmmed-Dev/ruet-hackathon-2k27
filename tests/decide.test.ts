@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 describe("Night Watch /decide", () => {
-  it("replays Night_Watch_Night_0.json with compiled rules and out-of-order wave [4, 3]", async () => {
+  it("replays Night_Watch_Night_0.json with raw natural-language rules and out-of-order wave [4, 3]", async () => {
     const night0Path = path.resolve("problem_set/Night_Watch_Night_0.json");
     const night0 = JSON.parse(fs.readFileSync(night0Path, "utf8")) as {
       deliveries: Array<{
@@ -112,89 +112,7 @@ describe("Night Watch /decide", () => {
       }>;
     };
 
-    const r1Compiled = [
-      {
-        id: "R-ATO-02",
-        priority: 10,
-        enabled: true,
-        when: {
-          all: [
-            { fact: "f.mins_since_sim_swap", op: "lte", value: 60 },
-            { fact: "counterparty.is_new", op: "eq", value: true },
-            {
-              any: [
-                { fact: "event.amount", op: "gte", value: 50000 },
-                { fact: "f.out_count_10m", op: "gte", value: 1 },
-              ],
-            },
-          ],
-        },
-        then: {
-          decision: "DECLINE",
-          reason: "ACCOUNT_TAKEOVER",
-          freeze: true,
-        },
-        stop: true,
-      },
-    ];
-
-    const r2Compiled = [
-      {
-        id: "R-ATO-02",
-        priority: 10,
-        enabled: true,
-        when: {
-          all: [
-            { fact: "f.mins_since_sim_swap", op: "lte", value: 60 },
-            { fact: "counterparty.is_new", op: "eq", value: true },
-            {
-              any: [
-                { fact: "event.amount", op: "gte", value: 50000 },
-                { fact: "f.out_count_10m", op: "gte", value: 1 },
-              ],
-            },
-          ],
-        },
-        then: {
-          decision: "DECLINE",
-          reason: "ACCOUNT_TAKEOVER",
-          freeze: true,
-        },
-        stop: true,
-      },
-      {
-        id: "R-ATO-03",
-        priority: 20,
-        enabled: true,
-        when: {
-          all: [
-            { fact: "f.failed_logins_45m", op: "gte", value: 2 },
-            { fact: "f.mins_since_sim_swap", op: "lte", value: 60 },
-          ],
-        },
-        then: {
-          decision: "HOLD",
-          reason: "ACCOUNT_TAKEOVER",
-          freeze: false,
-        },
-        stop: false,
-      },
-    ];
-
-    const deliveries = night0.deliveries.map((d) => structuredClone(d));
-    // Inject compiled ASTs into seq 1 and seq 5 (preserving original metadata)
-    (deliveries[0].event.config as Record<string, unknown>).rules = {
-      version: "R-1",
-      default: { decision: "APPROVE", reason: "NONE" },
-      rules: r1Compiled,
-    };
-    deliveries[4].event.rules = {
-      version: "R-2",
-      default: { decision: "APPROVE", reason: "NONE" },
-      rules: r2Compiled,
-    };
-
-    const bySeq = new Map(deliveries.map((d) => [d.event.seq as number, d]));
+    const bySeq = new Map(night0.deliveries.map((d) => [d.event.seq as number, d]));
 
     // seq 1, 2
     for (const seq of [1, 2]) {

@@ -1,3 +1,8 @@
+import { compileNaturalRuleWithLLM } from "./llm-compiler.js";
+import {
+  parseNaturalLanguageRuleDeterministic,
+  type ParsedNaturalRule,
+} from "./nl-parser.js";
 import {
   DECISIONS,
   FRAUD_REASONS,
@@ -10,6 +15,8 @@ import {
   type IncomingRuleset,
   type Operator,
 } from "./types.js";
+
+const compiledRuleCache = new Map<string, ParsedNaturalRule>();
 
 export class CompilationError extends Error {
   constructor(message: string) {
@@ -49,6 +56,18 @@ function isValidCondition(value: unknown): value is Condition {
     return true;
   }
   return false;
+}
+
+function isValidParsedRule(parsed: ParsedNaturalRule): boolean {
+  return (
+    isValidCondition(parsed.when) &&
+    isPlainObject(parsed.then) &&
+    typeof parsed.then.decision === "string" &&
+    DECISIONS.has(parsed.then.decision) &&
+    typeof parsed.then.reason === "string" &&
+    FRAUD_REASONS.has(parsed.then.reason) &&
+    typeof parsed.stop === "boolean"
+  );
 }
 
 function sortRules(rules: CompiledRule[]): CompiledRule[] {
@@ -169,51 +188,46 @@ export async function compileRuleset(
       continue;
     }
 
-    // TODO(nl-rule-parser): Plug in the natural-language rule parser here.
-    //
-    // Input available on `rawRule`:
-    //   - `rawRule.id`: string
-    //   - `rawRule.priority`: number
-    //   - `rawRule.enabled`: boolean
-    //   - `rawRule.text`: string (spoken English following Night Watch Rule Language §1.7)
-    //
-    // Expected output to push into `compiledRules`:
-    //   {
-    //     id: rawRule.id,
-    //     priority: rawRule.priority,
-    //     enabled: rawRule.enabled,
-    //     when: Condition, // { fact, op, value? } | { all } | { any } | { not }
-    //     then: {
-    //       decision: "APPROVE" | "HOLD" | "DECLINE",
-    //       reason: "ACCOUNT_TAKEOVER" | "MULE_ACTIVITY" | "SOCIAL_ENGINEERING_SCAM" | "CARD_TESTING" | "DORMANT_REACTIVATION" | "NONE",
-    //       freeze: boolean, // true only on DECLINE rules when "and freeze the account" is stated
-    //     },
-    //     stop: boolean, // true for "and don't check any further rules", false for "and keep checking the rest"
-    //   }
-    //
-    // Example integration:
-    //   if (typeof rawRule.text === "string") {
-    //     const parsed = await parseNaturalLanguageRule(rawRule.text);
-    //     compiledRules.push({
-    //       id: rawRule.id,
-    //       priority: rawRule.priority,
-    //       enabled: rawRule.enabled,
-    //       when: parsed.when,
-    //       then: {
-    //         decision: parsed.then.decision,
-    //         reason: parsed.then.reason,
-    //         freeze: parsed.then.decision === "DECLINE" && parsed.then.freeze === true,
-    //       },
-    //       stop: parsed.stop,
-    //     });
-    //     continue;
-    //   }
-    //
-    // Throwing `CompilationError` here automatically returns HTTP 422 {"error":"COMPILATION_FAILED"}
-    // while advancing seq, caching 422 for duplicates, keeping empty rules on SESSION_START,
-    // or retaining the previous ruleset on RULES_UPDATE (Rule Language §1.8).
+    if (typeof rawRule.text === "string" && rawRule.text.trim().length > 0) {
+      const ruleText = rawRule.text;
+      let parsed: ParsedNaturalRule | null =
+        compiledRuleCache.get(ruleText) ?? null;
+
+      if (!parsed) {
+        const llmResult = await compileNaturalRuleWithLLM(ruleText);
+        if (llmResult && isValidParsedRule(llmResult)) {
+          parsed = llmResult;
+        } else {
+          const detResult = parseNaturalLanguageRuleDeterministic(ruleText);
+          if (detResult && isValidParsedRule(detResult)) {
+            parsed = detResult;
+          }
+        }
+        if (parsed) {
+          compiledRuleCache.set(ruleText, parsed);
+        }
+      }
+
+      if (parsed) {
+        compiledRules.push({
+          id: rawRule.id,
+          priority: rawRule.priority,
+          enabled: rawRule.enabled,
+          when: parsed.when,
+          then: {
+            decision: parsed.then.decision,
+            reason: parsed.then.reason,
+            freeze:
+              parsed.then.decision === "DECLINE" && parsed.then.freeze === true,
+          },
+          stop: parsed.stop,
+        });
+        continue;
+      }
+    }
+
     throw new CompilationError(
-      `Rule "${rawRule.id}" is missing compiled JSON (when/then/stop); plug in NL parser for rule.text`
+      `Failed to compile rule "${rawRule.id}"`
     );
   }
 
