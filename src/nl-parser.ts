@@ -16,11 +16,11 @@ export interface ParsedNaturalRule {
 }
 
 const REASON_PATTERNS: Array<[RegExp, FraudReason]> = [
-  [/\bas an account takeover\b/i, "ACCOUNT_TAKEOVER"],
+  [/\bas (?:an?\s+)?account takeover\b/i, "ACCOUNT_TAKEOVER"],
   [/\bas mule activity\b/i, "MULE_ACTIVITY"],
-  [/\bas a social engineering scam\b/i, "SOCIAL_ENGINEERING_SCAM"],
+  [/\bas (?:a\s+)?social engineering scam\b/i, "SOCIAL_ENGINEERING_SCAM"],
   [/\bas card testing\b/i, "CARD_TESTING"],
-  [/\bas a dormant reactivation\b/i, "DORMANT_REACTIVATION"],
+  [/\bas (?:a\s+)?dormant reactivation\b/i, "DORMANT_REACTIVATION"],
   [/\bwith no fraud reason\b/i, "NONE"],
 ];
 
@@ -51,7 +51,7 @@ function extractOutcomeAndCondition(text: string): {
   const freeze = decision === "DECLINE" && /\bfreeze the account\b/i.test(trimmed);
 
   let stop: boolean | null = null;
-  if (/\bdon't check any further rules\b|\bdo not check any further rules\b/i.test(trimmed)) {
+  if (/\bdon['’]t check any further rules\b|\bdo not check any further rules\b/i.test(trimmed)) {
     stop = true;
   } else if (/\bkeep checking the rest\b/i.test(trimmed)) {
     stop = false;
@@ -175,7 +175,7 @@ function matchFactKeyword(phrase: string): string | null {
   }
   if (/different\s+values\s+of.*agent|different\s+mfs\s+agents?/.test(p)) return "f.agents_90m";
   if (/bill\s+payments?.*20\s+minutes/.test(p)) return "f.bills_20m";
-  if (/card\s+payments?.*same\s+card/.test(p)) {
+  if (/card\s+payments?\s+(?:on\s+(?:this|the\s+same)\s+card|.*same\s+card)|card\s+payment\s+on\s+this\s+card/.test(p)) {
     if (/100\s+taka\s+or\s+less|at\s+most\s+100/.test(p)) return "f.small_card_10m";
     if (/largest|max/.test(p)) {
       if (/120\s+minutes/.test(p)) return "f.card_max_120m";
@@ -214,12 +214,12 @@ function matchFactKeyword(phrase: string): string | null {
   if (/largest.*transfer.*60\s+minutes/.test(p)) return "f.tr_max_60m";
 
   // Built-in facts
-  if (/payee.*never\s+paid\s+before|never\s+paid\s+this\s+payee|whether\s+the\s+payee\s+is\s+new/.test(p)) {
+  if (/payee.*never\s+paid\s+before|never\s+paid\s+this\s+payee|whether\s+the\s+payee\s+is\s+new|\bpayee\s+is\s+new\b/.test(p)) {
     return "counterparty.is_new";
   }
   if (/confirmed.*fraudster|confirmed\s+fraud/.test(p)) return "counterparty.confirmed_fraud";
   if (/days\s+ago.*first\s+paid/.test(p)) return "counterparty.first_seen_days";
-  if (/minutes.*added\s+this\s+payee\s+as\s+a\s+beneficiary/.test(p)) {
+  if (/minutes.*added\s+this\s+payee\s+as\s+a\s+beneficiary|minutes?\s+since\s+(?:the\s+)?(?:last|latest)?\s*beneficiary\s+add/.test(p)) {
     return "counterparty.mins_since_beneficiary_add";
   }
   if (/percent(?:age)?\s+of.*monthly\s+average|monthly\s+outgoing/.test(p)) {
@@ -235,6 +235,7 @@ function matchFactKeyword(phrase: string): string | null {
     return "event.rail";
   }
   if (/\b(?:the\s+)?memo\b/.test(p)) return "event.memo";
+  if (/\b(?:payee|counterparty)(?:'s)?\s+bank\b/.test(p)) return "event.counterparty.bank";
   if (/customer(?:'s)?\s+segment/.test(p)) return "event.customer.segment";
   if (/customer(?:'s)?\s+age\s+band|\baged\b/.test(p)) return "event.customer.age_band";
   if (/account\s+age\s+in\s+days|days\s+since\s+the\s+account\s+was\s+opened/.test(p)) {
@@ -302,9 +303,48 @@ function parseLeafCondition(clause: string): Condition | null {
     }
   }
 
-  // Special phrasing: "the payee has [not] been confirmed as a fraudster [by the analysts]"
+  // Special phrasing: "the payee is new"
+  if (/^(?:the\s+)?payee\s+is\s+new$/i.test(s)) {
+    return { fact: "counterparty.is_new", op: "eq", value: true };
+  }
+
+  // Special phrasing: "the customer has used 2 or more different devices to log in in the 60 minutes before this event"
+  const usedDevicesMatch =
+    /^(?:the\s+)?customer\s+has\s+used\s+(.+?)\s+different\s+devices?\s+to\s+log\s*in\s+in\s+the\s+(\d+)\s+minutes?\s+before/i.exec(
+      s
+    );
+  if (usedDevicesMatch) {
+    const opVal = parseComparisonSuffix(usedDevicesMatch[1]);
+    const window = Number(usedDevicesMatch[2]);
+    if (opVal && window === 60) {
+      return { fact: "f.devices_60m", op: opVal.op, value: opVal.value };
+    }
+  }
+
+  // Special phrasing: "3 or more different accounts have sent transfers to this payee in the 15 minutes before this event"
+  const sendersMatch =
+    /^(.+?)\s+different\s+(?:accounts|senders)\s+have\s+sent\s+transfers\s+to\s+(?:this|the\s+same)\s+payee\s+in\s+the\s+(\d+)\s+minutes?\s+before/i.exec(
+      s
+    );
+  if (sendersMatch) {
+    const opVal = parseComparisonSuffix(sendersMatch[1]);
+    const window = Number(sendersMatch[2]);
+    const fact =
+      window === 15
+        ? "f.senders_15m"
+        : window === 30
+        ? "f.cp_senders_30m"
+        : window === 60
+        ? "f.senders_to_cp_60m"
+        : null;
+    if (opVal && fact) {
+      return { fact, op: opVal.op, value: opVal.value };
+    }
+  }
+
+  // Special phrasing: "the payee has [not] been confirmed [by the bank analysts] as a fraudster [by the analysts]"
   const confirmedFraudMatch =
-    /^(?:the\s+)?payee\s+has\s+(not\s+)?been\s+confirmed\s+as\s+a\s+fraudster(?:\s+by\s+the\s+analysts)?$/i.exec(
+    /^(?:the\s+)?payee\s+has\s+(not\s+)?been\s+confirmed(?:\s+by\s+the\s+(?:bank\s+)?analysts)?\s+as\s+a\s+fraudster(?:\s+by\s+the\s+(?:bank\s+)?analysts)?$/i.exec(
       s
     );
   if (confirmedFraudMatch) {
@@ -316,26 +356,37 @@ function parseLeafCondition(clause: string): Condition | null {
   }
 
   // Generic "<fact phrase> <operator phrase> <value>"
-  const patterns: Array<[RegExp, Operator, boolean]> = [
-    [/^(.+?)\s+is\s+missing\s+or\s+null$/i, "is_missing", false],
-    [/^(.+?)\s+contains\s+any\s+of\s+these,\s+ignoring\s+case:\s*(.+)$/i, "contains_any", true],
-    [/^(.+?)\s+is\s+one\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "in", true],
-    [/^(.+?)\s+is\s+none\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "not_in", true],
-    [/^(.+?)\s+(?:is\s+not\s+equal\s+to|is\s+something\s+other\s+than)\s+(.+)$/i, "neq", true],
-    [/^(.+?)\s+(?:is\s+equal\s+to|equals)\s+(.+)$/i, "eq", true],
-    [/^(.+?)\s+(?:is|was)\s+(?:at\s+least\s+(.+)|(.+?)\s+or\s+more)$/i, "gte", true],
-    [/^(.+?)\s+(?:is|was)\s+(?:no\s+more\s+than\s+(.+)|(.+?)\s+or\s+less)$/i, "lte", true],
-    [/^(.+?)\s+(?:is|was)\s+more\s+than\s+(.+)$/i, "gt", true],
-    [/^(.+?)\s+(?:is|was)\s+less\s+than\s+(.+)$/i, "lt", true],
-    [/^(.+?)\s+(?:is|was)\s+(.+)$/i, "eq", true],
-    [/^(.+)\s+(?:is|was)\s+(.+)$/i, "eq", true],
+  const patterns: Array<[RegExp, Operator, boolean, boolean]> = [
+    [/^(.+?)\s+is\s+missing\s+or\s+null$/i, "is_missing", false, true],
+    [/^(.+?)\s+contains\s+any\s+of\s+these,\s+ignoring\s+case:\s*(.+)$/i, "contains_any", true, true],
+    [/^(.+?)\s+is\s+one\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "in", true, true],
+    [/^(.+?)\s+is\s+none\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "not_in", true, true],
+    [/^(.+?)\s+(?:is\s+not\s+equal\s+to|is\s+something\s+other\s+than)\s+(.+)$/i, "neq", true, true],
+    [/^(.+?)\s+(?:is\s+equal\s+to|equals)\s+(.+)$/i, "eq", true, true],
+    [/^(.+?)\s+(?:is|was)\s+(?:at\s+least\s+(.+)|(.+?)\s+or\s+more)$/i, "gte", true, true],
+    [/^(.+?)\s+(?:is|was)\s+(?:no\s+more\s+than\s+(.+)|(.+?)\s+or\s+less)$/i, "lte", true, true],
+    [/^(.+?)\s+(?:is|was)\s+(?:more|greater)\s+than\s+(.+)$/i, "gt", true, true],
+    [/^(.+?)\s+(?:is|was)\s+less\s+than\s+(.+)$/i, "lt", true, true],
+    [/^(.+?)\s+(?:is|was)\s+(.+)$/i, "eq", true, false],
+    [/^(.+)\s+(?:is|was)\s+(.+)$/i, "eq", true, false],
   ];
 
-  for (const [re, op, hasValue] of patterns) {
+  for (const [re, op, hasValue, allowUnknown] of patterns) {
     const m = re.exec(s);
     if (!m) continue;
-    const fact = matchFactKeyword(m[1]);
-    if (!fact) continue;
+    let fact = matchFactKeyword(m[1]);
+    if (!fact) {
+      if (allowUnknown && !/\b(?:and|or)\b/i.test(m[1])) {
+        const slug = m[1]
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        if (slug) {
+          fact = `unknown.${slug}`;
+        }
+      }
+      if (!fact) continue;
+    }
 
     if (!hasValue) {
       return { fact, op };

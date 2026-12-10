@@ -194,13 +194,13 @@ export async function compileRuleset(
         compiledRuleCache.get(ruleText) ?? null;
 
       if (!parsed) {
-        const llmResult = await compileNaturalRuleWithLLM(ruleText);
-        if (llmResult && isValidParsedRule(llmResult)) {
-          parsed = llmResult;
+        const detResult = parseNaturalLanguageRuleDeterministic(ruleText);
+        if (detResult && isValidParsedRule(detResult)) {
+          parsed = detResult;
         } else {
-          const detResult = parseNaturalLanguageRuleDeterministic(ruleText);
-          if (detResult && isValidParsedRule(detResult)) {
-            parsed = detResult;
+          const llmResult = await compileNaturalRuleWithLLM(ruleText);
+          if (llmResult && isValidParsedRule(llmResult)) {
+            parsed = llmResult;
           }
         }
         if (parsed) {
