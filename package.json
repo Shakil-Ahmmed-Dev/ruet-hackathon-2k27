@@ -1,6 +1,10 @@
 {
   "name": "hono",
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/decide.test.ts"
+  },
   "dependencies": {
     "hono": "^5.0.0"
   },
