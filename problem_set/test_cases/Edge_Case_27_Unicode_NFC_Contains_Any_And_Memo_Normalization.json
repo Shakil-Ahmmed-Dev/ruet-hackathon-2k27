@@ -1,0 +1,125 @@
+{
+ "night": "E-27",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-227",
+       "customer_id": "C-227",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-UNICODE-MEMO",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "all": [
+          {
+           "fact": "event.memo",
+           "op": "contains_any",
+           "value": [
+            "CAF\u00c9"
+           ]
+          },
+          {
+           "fact": "event.rail",
+           "op": "in",
+           "value": [
+            "NPSB",
+            "RTGS"
+           ]
+          }
+         ]
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "SOCIAL_ENGINEERING_SCAM",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-227",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-227",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-227",
+    "geo": "Dhaka",
+    "memo": "payment at cafe\u0301",
+    "counterparty": {
+     "account_id": "X-227",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-UNICODE-MEMO"
+    ],
+    "actions": [],
+    "balance_after": 49000,
+    "explanation": "HOLD by R-UNICODE-MEMO; NFD e+combining acute matches NFC CAFÉ case-insensitively."
+   }
+  }
+ ]
+}

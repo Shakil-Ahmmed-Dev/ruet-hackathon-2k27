@@ -1,0 +1,218 @@
+{
+ "night": "E-12",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-212",
+       "customer_id": "C-212",
+       "balance": 10000
+      },
+      {
+       "account_id": "A-212B",
+       "customer_id": "C-212B",
+       "balance": 5000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-HOLD-4K",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "fact": "event.amount",
+         "op": "eq",
+         "value": 4000
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "MULE_ACTIVITY",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-212",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-212",
+    "amount": 4000,
+    "rail": "INTERNAL",
+    "device_id": "D-212",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-212B",
+     "bank": "Byte City Bank",
+     "name": "Recipient",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-HOLD-4K"
+    ],
+    "actions": [],
+    "balance_after": 6000,
+    "explanation": "HOLD by R-HOLD-4K."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 3,
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-212B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-212B",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-212B",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-EXT",
+     "bank": "BRAC",
+     "name": "Ext",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000,
+    "explanation": "DECLINE at step 3 (INSUFFICIENT_FUNDS)."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 4,
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:01+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 5,
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-212",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-212",
+    "amount": 9000,
+    "rail": "NPSB",
+    "device_id": "D-212",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-CLEAN",
+     "bank": "BRAC",
+     "name": "Clean",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000,
+    "explanation": "APPROVE by default."
+   }
+  }
+ ]
+}

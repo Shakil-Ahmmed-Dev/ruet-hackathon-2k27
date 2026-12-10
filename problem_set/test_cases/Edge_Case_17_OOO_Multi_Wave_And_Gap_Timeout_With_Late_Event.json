@@ -1,0 +1,283 @@
+{
+ "night": "E-17",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    4,
+    2,
+    3
+   ]
+  },
+  {
+   "kind": "drop",
+   "seq": 5,
+   "late_after": 7
+  }
+ ],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 150,
+     "accounts": [
+      {
+       "account_id": "A-217",
+       "customer_id": "C-217",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-LOGIN-FAIL",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "fact": "f.failed_logins_20m",
+         "op": "gte",
+         "value": 2
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "ACCOUNT_TAKEOVER",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 4,
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-217",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-217",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-217",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-217",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-LOGIN-FAIL"
+    ],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.failed_logins_20m": 2
+    },
+    "explanation": "HOLD by R-LOGIN-FAIL."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-217",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "device_id": "D-217",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 3,
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:01+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-217",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "device_id": "D-217",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "ooo",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 6,
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-217",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-217",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-217",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-217",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-LOGIN-FAIL"
+    ],
+    "actions": [],
+    "balance_after": 47000,
+    "facts": {
+     "f.failed_logins_20m": 2
+    },
+    "explanation": "HOLD by R-LOGIN-FAIL."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 7,
+    "ts": "2026-12-10T22:06:00+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E17",
+    "seq": 5,
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-217",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "device_id": "D-217",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "late",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   }
+  }
+ ]
+}

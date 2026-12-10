@@ -1,0 +1,214 @@
+{
+ "night": "E-16",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E16",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-216",
+       "customer_id": "C-216",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BOUNDARY",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "all": [
+          {
+           "fact": "f.out_count_10m",
+           "op": "eq",
+           "value": 1
+          },
+          {
+           "fact": "f.last_memo",
+           "op": "is_missing"
+          }
+         ]
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "MULE_ACTIVITY",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E16",
+    "seq": 2,
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-216",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-216",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-216",
+    "geo": "Dhaka",
+    "memo": "first memo",
+    "counterparty": {
+     "account_id": "X-216",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E16",
+    "seq": 3,
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-216",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-216",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-216",
+    "geo": "Dhaka",
+    "memo": null,
+    "counterparty": {
+     "account_id": "X-216",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.last_memo": "first memo"
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E16",
+    "seq": 4,
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-216",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-216",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-216",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-216",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-BOUNDARY"
+    ],
+    "actions": [],
+    "balance_after": 47000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.last_memo": null
+    },
+    "explanation": "HOLD by R-BOUNDARY."
+   }
+  }
+ ]
+}

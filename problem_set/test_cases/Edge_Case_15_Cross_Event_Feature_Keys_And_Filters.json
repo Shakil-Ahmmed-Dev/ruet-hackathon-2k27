@@ -1,0 +1,339 @@
+{
+ "night": "E-15",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-215A",
+       "customer_id": "C-215A",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-215B",
+       "customer_id": "C-215B",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CARD-TEST",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "all": [
+          {
+           "fact": "f.small_card_10m",
+           "op": "gte",
+           "value": 2
+          },
+          {
+           "fact": "f.card_max_120m",
+           "op": "gte",
+           "value": 500
+          }
+         ]
+        },
+        "then": {
+         "decision": "DECLINE",
+         "reason": "CARD_TESTING",
+         "freeze": false
+        },
+        "stop": true
+       },
+       {
+        "id": "R-DEV-MULE",
+        "priority": 20,
+        "enabled": true,
+        "when": {
+         "all": [
+          {
+           "fact": "f.dev_people_60m",
+           "op": "gte",
+           "value": 1
+          },
+          {
+           "fact": "f.senders_15m",
+           "op": "gte",
+           "value": 2
+          }
+         ]
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "MULE_ACTIVITY",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-215A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-215A",
+    "card_id": "CARD-1",
+    "amount": 50,
+    "merchant": {
+     "id": "M-1",
+     "category": "RETAIL",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49950,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_max_120m": 50,
+     "f.dev_people_60m": null,
+     "f.senders_15m": null
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 3,
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:01+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-215A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-215A",
+    "card_id": "CARD-1",
+    "amount": 100,
+    "merchant": {
+     "id": "M-1",
+     "category": "RETAIL",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49850,
+    "facts": {
+     "f.small_card_10m": 1,
+     "f.card_max_120m": 100,
+     "f.dev_people_60m": null,
+     "f.senders_15m": null
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 4,
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:01+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-215A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-215A",
+    "card_id": "CARD-1",
+    "amount": 500,
+    "merchant": {
+     "id": "M-1",
+     "category": "RETAIL",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CARD-TEST"
+    ],
+    "actions": [],
+    "balance_after": 49850,
+    "facts": {
+     "f.small_card_10m": 2,
+     "f.card_max_120m": 500,
+     "f.dev_people_60m": null,
+     "f.senders_15m": null
+    },
+    "explanation": "DECLINE by R-CARD-TEST."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 5,
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-215A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-215A",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "SHARED-DEV",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-MULE",
+     "bank": "BRAC",
+     "name": "Mule",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48850,
+    "facts": {
+     "f.small_card_10m": null,
+     "f.card_max_120m": null,
+     "f.dev_people_60m": 0,
+     "f.senders_15m": 1
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15",
+    "seq": 6,
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-215B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-215B",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "SHARED-DEV",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-MULE",
+     "bank": "BRAC",
+     "name": "Mule",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-DEV-MULE"
+    ],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.small_card_10m": null,
+     "f.card_max_120m": null,
+     "f.dev_people_60m": 1,
+     "f.senders_15m": 2
+    },
+    "explanation": "HOLD by R-DEV-MULE."
+   }
+  }
+ ]
+}

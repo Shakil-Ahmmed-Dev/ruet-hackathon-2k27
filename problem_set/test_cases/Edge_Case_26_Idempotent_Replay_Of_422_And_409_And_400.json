@@ -1,0 +1,205 @@
+{
+ "night": "E-26",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-226",
+       "customer_id": "C-226",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-226",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-226",
+    "amount": -50,
+    "rail": "NPSB",
+    "device_id": "D-226",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-226",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-BAD",
+     "default": {
+      "decision": "DECLINE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-UNCOMPILED",
+       "priority": 1,
+       "enabled": true,
+       "text": "uncompiled"
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 422,
+   "body": {
+    "error": "COMPILATION_FAILED"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-BAD",
+     "default": {
+      "decision": "DECLINE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-UNCOMPILED",
+       "priority": 1,
+       "enabled": true,
+       "text": "uncompiled"
+      }
+     ]
+    }
+   },
+   "wave": "dup",
+   "status": 422,
+   "body": {
+    "error": "COMPILATION_FAILED"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-DIFFERENT",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E26",
+    "seq": 3,
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-226",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-226",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-226",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-226",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "explanation": "APPROVE by default; prior 400 did not consume seq 2 and 422 was cached."
+   }
+  }
+ ]
+}
