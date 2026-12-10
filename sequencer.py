@@ -87,7 +87,6 @@ class SessionCoordinator:
                 self.bank.process_event(event)
                 return (200, ACK_RESPONSE)
             except CompilationError:
-                self.bank.process_event(event)
                 return (422, {"error": "COMPILATION_FAILED"})
 
         if etype == "RULES_UPDATE":
@@ -97,7 +96,6 @@ class SessionCoordinator:
                 self.bank.process_event(event)
                 return (200, ACK_RESPONSE)
             except CompilationError:
-                self.bank.process_event(event)
                 return (422, {"error": "COMPILATION_FAILED"})
 
         body = self.bank.process_event(event)

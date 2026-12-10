@@ -362,7 +362,16 @@ class RuleCompiler:
         uncached_texts: List[str] = []
         seen_uncached = set()
         for r in enabled_rules:
-            t = r["text"]
+            if "when" in r and "then" in r:
+                _validate_compiled_rule({
+                    "when": r["when"],
+                    "then": r["then"],
+                    "stop": r.get("stop", False),
+                })
+                continue
+            t = r.get("text")
+            if not isinstance(t, str) or not t.strip():
+                raise CompilationError("Missing or empty rule text")
             if t not in self._cache and t not in seen_uncached:
                 seen_uncached.add(t)
                 uncached_texts.append(t)
@@ -374,7 +383,15 @@ class RuleCompiler:
 
         compiled_list: List[Dict[str, Any]] = []
         for raw_r in enabled_rules:
-            ast = self._cache[raw_r["text"]]
+            if "when" in raw_r and "then" in raw_r:
+                validated = _validate_compiled_rule({
+                    "when": raw_r["when"],
+                    "then": raw_r["then"],
+                    "stop": raw_r.get("stop", False),
+                })
+                ast = validated
+            else:
+                ast = self._cache[raw_r["text"]]
             compiled_list.append({
                 "id": raw_r["id"],
                 "priority": raw_r["priority"],
