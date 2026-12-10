@@ -128,7 +128,7 @@ function parseValueToken(raw: string): unknown {
 
 function parseValueList(raw: string): unknown[] {
   const s = raw.trim();
-  if (/^an empty list of values(?:,\s*which is never true)?$/i.test(s)) {
+  if (/^an empty list of values(?:,\s*which is (?:never|always) true)?$/i.test(s)) {
     return [];
   }
   const items: unknown[] = [];
@@ -214,7 +214,7 @@ function matchFactKeyword(phrase: string): string | null {
   if (/largest.*transfer.*60\s+minutes/.test(p)) return "f.tr_max_60m";
 
   // Built-in facts
-  if (/payee.*never\s+paid\s+before|never\s+paid\s+this\s+payee/.test(p)) {
+  if (/payee.*never\s+paid\s+before|never\s+paid\s+this\s+payee|whether\s+the\s+payee\s+is\s+new/.test(p)) {
     return "counterparty.is_new";
   }
   if (/confirmed.*fraudster|confirmed\s+fraud/.test(p)) return "counterparty.confirmed_fraud";
@@ -302,12 +302,25 @@ function parseLeafCondition(clause: string): Condition | null {
     }
   }
 
+  // Special phrasing: "the payee has [not] been confirmed as a fraudster [by the analysts]"
+  const confirmedFraudMatch =
+    /^(?:the\s+)?payee\s+has\s+(not\s+)?been\s+confirmed\s+as\s+a\s+fraudster(?:\s+by\s+the\s+analysts)?$/i.exec(
+      s
+    );
+  if (confirmedFraudMatch) {
+    return {
+      fact: "counterparty.confirmed_fraud",
+      op: "eq",
+      value: !confirmedFraudMatch[1],
+    };
+  }
+
   // Generic "<fact phrase> <operator phrase> <value>"
   const patterns: Array<[RegExp, Operator, boolean]> = [
     [/^(.+?)\s+is\s+missing\s+or\s+null$/i, "is_missing", false],
     [/^(.+?)\s+contains\s+any\s+of\s+these,\s+ignoring\s+case:\s*(.+)$/i, "contains_any", true],
-    [/^(.+?)\s+is\s+one\s+of(?:\s+these)?:\s*(.+)$/i, "in", true],
-    [/^(.+?)\s+is\s+none\s+of(?:\s+these)?:\s*(.+)$/i, "not_in", true],
+    [/^(.+?)\s+is\s+one\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "in", true],
+    [/^(.+?)\s+is\s+none\s+of(?:\s+these)?(?::\s*|\s+)(.+)$/i, "not_in", true],
     [/^(.+?)\s+(?:is\s+not\s+equal\s+to|is\s+something\s+other\s+than)\s+(.+)$/i, "neq", true],
     [/^(.+?)\s+(?:is\s+equal\s+to|equals)\s+(.+)$/i, "eq", true],
     [/^(.+?)\s+(?:is|was)\s+(?:at\s+least\s+(.+)|(.+?)\s+or\s+more)$/i, "gte", true],
@@ -315,6 +328,7 @@ function parseLeafCondition(clause: string): Condition | null {
     [/^(.+?)\s+(?:is|was)\s+more\s+than\s+(.+)$/i, "gt", true],
     [/^(.+?)\s+(?:is|was)\s+less\s+than\s+(.+)$/i, "lt", true],
     [/^(.+?)\s+(?:is|was)\s+(.+)$/i, "eq", true],
+    [/^(.+)\s+(?:is|was)\s+(.+)$/i, "eq", true],
   ];
 
   for (const [re, op, hasValue] of patterns) {
@@ -435,10 +449,18 @@ function parseConditionPhrase(raw: string): Condition | null {
   if (!s) return null;
 
   // "it is not the case that ..."
+  // Only wrap the entire remainder in `not` when it is not followed by a top-level
+  // conjunction/disjunction outside an explicit group ("both ...", "either ...", etc.).
   const notMatch = /^it\s+is\s+not\s+the\s+case\s+that\s+(.+)$/i.exec(s);
   if (notMatch) {
-    const inner = parseConditionPhrase(notMatch[1]);
-    return inner ? { not: inner } : null;
+    const rest = notMatch[1].trim();
+    const startsWithGroup = /^(?:both|either|all\s+of\s+these|any\s+one\s+of\s+these)\b/i.test(
+      rest
+    );
+    if (startsWithGroup || (!splitTopLevel(s, "and") && !splitTopLevel(s, "or"))) {
+      const inner = parseConditionPhrase(rest);
+      return inner ? { not: inner } : null;
+    }
   }
 
   // "either A or B"
