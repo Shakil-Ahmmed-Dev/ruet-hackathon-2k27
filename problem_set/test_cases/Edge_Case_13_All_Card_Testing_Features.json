@@ -1,0 +1,250 @@
+{
+ "night": "E-13",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-313",
+       "customer_id": "C-313",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CARD-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of earlier card payments of the same card whose amount is at most 100 in the 10 minutes before this event is 2 or more, and the amount is 5000 Taka or more, and the largest amount among earlier card payments of the same card in the 120 minutes before this event including this one is 5000 or more, then decline it as card testing, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-313",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-313",
+    "amount": 50,
+    "card_id": "CARD-A",
+    "merchant": {
+     "id": "M-13",
+     "category": "DIGITAL",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49950,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_max_120m": 50
+    },
+    "explanation": "APPROVE; first small charge on CARD-A."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 3,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-313",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-313",
+    "amount": 50,
+    "card_id": "CARD-B",
+    "merchant": {
+     "id": "M-13",
+     "category": "DIGITAL",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49900,
+    "facts": {
+     "f.small_card_10m": 0,
+     "f.card_max_120m": 50
+    },
+    "explanation": "APPROVE; first small charge on CARD-B."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 4,
+    "ts": "2026-12-10T22:33:00+06:00",
+    "received_at": "2026-12-10T22:33:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-313",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-313",
+    "amount": 100,
+    "card_id": "CARD-A",
+    "merchant": {
+     "id": "M-13",
+     "category": "DIGITAL",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49800,
+    "facts": {
+     "f.small_card_10m": 1,
+     "f.card_max_120m": 100
+    },
+    "explanation": "APPROVE; second small charge on CARD-A."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 5,
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-313",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-313",
+    "amount": 6000,
+    "card_id": "CARD-A",
+    "merchant": {
+     "id": "M-13",
+     "category": "DIGITAL",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CARD-01"
+    ],
+    "actions": [],
+    "balance_after": 49800,
+    "facts": {
+     "f.small_card_10m": 2,
+     "f.card_max_120m": 6000
+    },
+    "explanation": "DECLINE by R-CARD-01 (CARD_TESTING); CARD-A had 2 small charges in 10m."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E13",
+    "seq": 6,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "night": "E-27",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-327",
+       "customer_id": "C-327",
+       "balance": 30000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-SAME-TS",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, and full minutes since the latest SIM swap of the customer is 0, then hold it for the analysts as an account takeover, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-327",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 3,
+    "ts": "2026-12-10T22:31:30+06:00",
+    "received_at": "2026-12-10T22:31:31+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-327",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-327",
+    "amount": 500,
+    "biller_category": "GAS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 29500,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.mins_since_sim_swap": 0
+    },
+    "explanation": "APPROVE; f.out_count_10m=0, f.mins_since_sim_swap=0."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 4,
+    "ts": "2026-12-10T22:31:59+06:00",
+    "received_at": "2026-12-10T22:32:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-327",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-327",
+    "amount": 500,
+    "biller_category": "WATER"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-SAME-TS"
+    ],
+    "actions": [],
+    "balance_after": 29000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.mins_since_sim_swap": 0
+    },
+    "explanation": "HOLD by R-SAME-TS; 59s rounds down to 0 full minutes."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E27",
+    "seq": 5,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

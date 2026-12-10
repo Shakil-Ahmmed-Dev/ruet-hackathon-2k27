@@ -1,0 +1,125 @@
+{
+ "night": "E-12",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-312",
+       "customer_id": "C-312",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-NEST-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If all of these: the customer is in segment elderly customers, either the amount is 10000 Taka or more or both the Dhaka hour is 22 or more and it is not the case that whether the event is in the customer's home city is true, and it is not the case that any one of these: the transfer rail is equal to \"BEFTN\", the payee is not new, then hold it for the analysts as a social engineering scam, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 2,
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-312",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-312",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-12",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Prime Bank",
+     "name": "Scam",
+     "first_seen": null
+    },
+    "memo": "help"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-NEST-01"
+    ],
+    "actions": [],
+    "balance_after": 45000,
+    "facts": {
+     "txn.hour": 22,
+     "txn.geo_is_home": false,
+     "counterparty.is_new": true
+    },
+    "explanation": "HOLD by R-NEST-01 (SOCIAL_ENGINEERING_SCAM); nested 5-level condition evaluated to true."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E12",
+    "seq": 3,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
