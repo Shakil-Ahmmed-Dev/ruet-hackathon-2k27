@@ -187,7 +187,7 @@ r8 = post("/decide", json={
     "ts": "2026-12-10T22:35:00+06:00", "received_at": "2026-12-10T22:35:00+06:00",
     "customer": cust(), "account_id": "A-1", "amount": 10000, "biller_category": "GAS"
 })
-assert r8.status_code == 200 and r8.json()["decision"] == "DECLINE" and "FREEZE_ACCOUNT" in r8.json()["actions"], r8.text
+assert r8.status_code == 200 and r8.json()["decision"] == "DECLINE" and {"type": "FREEZE", "account_id": "A-1"} in r8.json()["actions"], r8.text
 
 # Subsequent payment on frozen A-1 -> DECLINE + ACCOUNT_FROZEN (without evaluating rules)
 r9 = post("/decide", json={
