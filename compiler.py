@@ -284,10 +284,15 @@ class RuleCompiler:
         return self._parse_batch_response(parsed, len(items))
 
     def _parse_batch_response(self, parsed: Any, expected_len: int) -> List[Dict[str, Any]]:
-        if isinstance(parsed, dict) and expected_len == 1 and "when" in parsed:
-            return [_validate_compiled_rule(parsed)]
+        if isinstance(parsed, dict):
+            if expected_len == 1 and "when" in parsed:
+                return [_validate_compiled_rule(parsed)]
+            for v in parsed.values():
+                if isinstance(v, list):
+                    parsed = v
+                    break
         if not isinstance(parsed, list) or len(parsed) != expected_len:
-            raise CompilationError(f"Expected list of {expected_len}, got {type(parsed)}")
+            raise CompilationError(f"Expected list of {expected_len}, got {type(parsed)}: {str(parsed)[:200]}")
         by_idx: Dict[int, Dict[str, Any]] = {}
         for pos, obj in enumerate(parsed):
             if not isinstance(obj, dict):
@@ -322,6 +327,7 @@ class RuleCompiler:
                     return await self._call_gemini_batch(items, model, thinking)
                 return await self._call_openrouter_batch(items)
             except Exception as e:
+                print(f"[COMPILER_ERROR] attempt={idx} provider={provider} model={model}: {e}", flush=True)
                 last_err = e
                 if idx < len(attempts) - 1:
                     await asyncio.sleep(0.2)
