@@ -1,0 +1,127 @@
+{
+ "night": "E-09",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E09",
+    "seq": 1,
+    "received_at": "2026-12-10T23:55:00+06:00",
+    "ts": "2026-12-10T23:55:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-209",
+       "customer_id": "C-209",
+       "balance": 5000000000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BIG-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount as a percentage of the customer's average monthly outgoing amount is 100 or more, and the Dhaka hour is 0, and whether the event is in the customer's home city is false, and how many days ago the customer first paid this payee is 1 or more, and the account's available balance before this event is 4000000000 Taka or more, then decline it as a dormant reactivation, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E09",
+    "seq": 2,
+    "ts": "2026-12-11T00:05:00+06:00",
+    "received_at": "2026-12-11T00:05:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-209",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 0,
+     "home_geo": "Sylhet",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-209",
+    "amount": 3000000000,
+    "rail": "RTGS",
+    "device_id": "D-9",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-909",
+     "bank": "Sonali Bank",
+     "name": "Big Co",
+     "first_seen": "2026-12-10"
+    },
+    "memo": "big"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-BIG-01"
+    ],
+    "actions": [],
+    "balance_after": 5000000000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 300000000000,
+     "txn.hour": 0,
+     "txn.geo_is_home": false,
+     "counterparty.first_seen_days": 1,
+     "account.balance": 5000000000
+    },
+    "explanation": "DECLINE by R-BIG-01 (DORMANT_REACTIVATION); 64-bit integers, Dhaka hour 0, and avg_monthly_out=0 handled."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E09",
+    "seq": 3,
+    "received_at": "2026-12-11T00:10:00+06:00",
+    "ts": "2026-12-11T00:10:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

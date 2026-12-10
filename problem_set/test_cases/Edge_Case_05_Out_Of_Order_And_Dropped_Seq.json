@@ -1,0 +1,226 @@
+{
+ "night": "E-05",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    3,
+    2
+   ]
+  },
+  {
+   "kind": "drop",
+   "seq": 4,
+   "late_after": 5
+  }
+ ],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-205",
+       "customer_id": "C-205",
+       "balance": 30000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FAIL-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer has failed to log in 1 or more times in the 20 minutes before this event, then hold it for the analysts as an account takeover, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 3,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-205",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-205",
+    "amount": 2000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FAIL-01"
+    ],
+    "actions": [],
+    "balance_after": 28000,
+    "facts": {
+     "f.failed_logins_20m": 1
+    },
+    "explanation": "HOLD by R-FAIL-01 (ACCOUNT_TAKEOVER); f.failed_logins_20m=1 from seq 2."
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:05+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-205",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-5",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 5,
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-205",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-205",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FAIL-01"
+    ],
+    "actions": [],
+    "balance_after": 27000,
+    "facts": {
+     "f.failed_logins_20m": 1
+    },
+    "explanation": "HOLD by R-FAIL-01 (ACCOUNT_TAKEOVER); seq 4 was dropped so f.failed_logins_20m=1."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 4,
+    "ts": "2026-12-10T22:34:00+06:00",
+    "received_at": "2026-12-10T22:35:06+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-205",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-5",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "late",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E05",
+    "seq": 6,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
