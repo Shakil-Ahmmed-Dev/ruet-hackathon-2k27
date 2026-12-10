@@ -1,0 +1,230 @@
+{
+ "night": "E-18",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E18",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-218",
+       "customer_id": "C-218",
+       "balance": 5000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FREEZE-4K",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "fact": "event.amount",
+         "op": "gte",
+         "value": 4000
+        },
+        "then": {
+         "decision": "DECLINE",
+         "reason": "ACCOUNT_TAKEOVER",
+         "freeze": true
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E18",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-218",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-218",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-218",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-218",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000,
+    "explanation": "DECLINE at step 3 (INSUFFICIENT_FUNDS); does not freeze."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E18",
+    "seq": 3,
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-218",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-218",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-218",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-218",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FREEZE-4K"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-218"
+     }
+    ],
+    "balance_after": 5000,
+    "explanation": "DECLINE by R-FREEZE-4K and freeze."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E18",
+    "seq": 4,
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-218",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-218",
+    "amount": 50000,
+    "rail": "NPSB",
+    "device_id": "D-218",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-218",
+     "bank": "BRAC",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000,
+    "explanation": "DECLINE at step 2 (ACCOUNT_FROZEN) before step 3 (INSUFFICIENT_FUNDS)."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E18",
+    "seq": 5,
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:01+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-218",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-218",
+    "amount": 2000,
+    "source_country": "UK"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 7000,
+    "explanation": "APPROVE money-in even when account is frozen."
+   }
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+  "night": "C08_missing_unknown_and_text_normalization",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Missing built-in fact, not_in exact string semantics, contains_any case folding, and undefined keyword treated as missing rather than guessed.",
+  "coverage": [
+    "is_missing",
+    "not_in exact matching",
+    "NFC/lowercase contains_any",
+    "unknown keyword is missing",
+    "no invented facts"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C08",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-12",
+              "customer_id": "C-12",
+              "balance": 50000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "M1",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the minutes since the last beneficiary add is missing or null, hold it as account takeover and keep checking the rest."
+              },
+              {
+                "id": "M2",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the payee bank is none of these: \"Other Bank\", decline it as mule activity and keep checking the rest."
+              },
+              {
+                "id": "M3",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the transfer memo contains any of these, ignoring case: \"refund\", decline it as social engineering scam and keep checking the rest."
+              },
+              {
+                "id": "M4",
+                "priority": 40,
+                "enabled": true,
+                "text": "If the customer risk score is greater than 50, decline it as account takeover and don’t check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C08",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-12",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-12",
+        "amount": 500,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-12",
+          "bank": "Other Bank",
+          "name": "Payee X-12",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "REFUND please"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER",
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "M1",
+          "M3"
+        ],
+        "actions": [],
+        "balance_after": 50000,
+        "facts": {
+          "counterparty.mins_since_beneficiary_add": null
+        },
+        "explanation": "DECLINE by M1, M3."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C08",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

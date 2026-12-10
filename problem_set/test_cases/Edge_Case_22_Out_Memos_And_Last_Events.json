@@ -1,0 +1,236 @@
+{
+ "night": "E-22",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-322",
+       "customer_id": "C-322",
+       "balance": 30000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MEMO-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the last transfer memo of this account is equal to \"hello\", and the last outgoing payment memo of this account is missing or null, and full minutes since the latest successful login of the customer is 5 or more, and the sum of the amounts of earlier transfers or logins of the same customer in the 60 minutes before this event is 1000 or more, then hold it for the analysts as a social engineering scam, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 2,
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:01+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-322",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-22",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 3,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-322",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-322",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-22",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-22",
+     "bank": "City Bank",
+     "name": "Z",
+     "first_seen": null
+    },
+    "memo": "hello"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 28000,
+    "facts": {
+     "f.last_memo": null,
+     "f.last_out_memo": null,
+     "f.mins_since_login": 1,
+     "f.cust_amt_60m": 0
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 4,
+    "ts": "2026-12-10T22:33:00+06:00",
+    "received_at": "2026-12-10T22:33:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-322",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-322",
+    "amount": 1000,
+    "agent_id": "AG-22",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 27000,
+    "facts": {
+     "f.last_memo": "hello",
+     "f.last_out_memo": "hello",
+     "f.mins_since_login": 3,
+     "f.cust_amt_60m": 2000
+    },
+    "explanation": "APPROVE by default."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 5,
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:01+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-322",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-322",
+    "amount": 500,
+    "biller_category": "GAS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-MEMO-01"
+    ],
+    "actions": [],
+    "balance_after": 26500,
+    "facts": {
+     "f.last_memo": "hello",
+     "f.last_out_memo": null,
+     "f.mins_since_login": 5,
+     "f.cust_amt_60m": 2000
+    },
+    "explanation": "HOLD by R-MEMO-01; latest MFS_CASHOUT had no memo so f.last_out_memo is null while f.last_memo is 'hello'."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E22B",
+    "seq": 6,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

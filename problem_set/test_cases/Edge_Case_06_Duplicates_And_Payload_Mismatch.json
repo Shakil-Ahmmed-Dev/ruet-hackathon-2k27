@@ -1,0 +1,200 @@
+{
+ "night": "E-06",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-206",
+       "customer_id": "C-206",
+       "balance": 20000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 2,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-206",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-206",
+    "amount": 5000,
+    "agent_id": "AG-6",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {},
+    "explanation": "APPROVE by default under ruleset R-1."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 3,
+    "ts": "2026-12-10T22:34:00+06:00",
+    "received_at": "2026-12-10T22:34:01+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-NEW-01",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the amount is 1000 Taka or more, then decline it as mule activity, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 2,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-206",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-206",
+    "amount": 5000,
+    "agent_id": "AG-6",
+    "geo": "Dhaka"
+   },
+   "wave": "dup",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {},
+    "explanation": "APPROVE by default under ruleset R-1."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 2,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-206",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-206",
+    "amount": 6000,
+    "agent_id": "AG-6",
+    "geo": "Dhaka"
+   },
+   "wave": "dup",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E06",
+    "seq": 4,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

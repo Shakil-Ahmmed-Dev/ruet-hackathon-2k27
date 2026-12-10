@@ -1,7 +1,17 @@
 {
   "name": "hono",
   "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev:node": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/decide.test.ts",
+    "test:cases": "tsx --test tests/test_cases.test.ts",
+    "curl:cases": "tsx scripts/curl-test.ts"
+  },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "hono": "^5.0.0"
   },
   "devDependencies": {

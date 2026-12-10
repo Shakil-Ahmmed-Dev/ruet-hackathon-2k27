@@ -1,14 +1,16 @@
-import { Hono } from 'hono'
+import { Hono } from "hono";
+import { handleDecide } from "./session-manager.js";
 
-const app = new Hono()
+const app = new Hono();
 
-const welcomeStrings = [
-  'Hello Hono!',
-  'To learn more about Hono on Vercel, visit https://vercel.com/docs/frameworks/backend/hono'
-]
+app.get("/health", (c) => {
+  return c.json({ status: "ok" }, 200);
+});
 
-app.get('/', (c) => {
-  return c.text(welcomeStrings.join('\n\n'))
-})
+app.post("/decide", async (c) => {
+  const rawText = await c.req.text();
+  const result = await handleDecide(rawText);
+  return c.json(result.body, result.status);
+});
 
-export default app
+export default app;

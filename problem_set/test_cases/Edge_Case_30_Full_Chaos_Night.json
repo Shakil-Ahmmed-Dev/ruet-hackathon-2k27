@@ -1,0 +1,423 @@
+{
+ "night": "E-30",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    3,
+    2
+   ]
+  },
+  {
+   "kind": "drop",
+   "seq": 5,
+   "late_after": 6
+  }
+ ],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-330A",
+       "customer_id": "C-330A",
+       "balance": 20000
+      },
+      {
+       "account_id": "A-330B",
+       "customer_id": "C-330B",
+       "balance": 5000
+      },
+      {
+       "account_id": "A-330C",
+       "customer_id": "C-330C",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-INT",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the transfer rail is equal to \"INTERNAL\", then hold it for the analysts as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 3,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 2,
+    "verdict": "LEGIT"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-330A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-330A",
+    "amount": 5000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-330B",
+     "bank": "Byte City Bank",
+     "name": "B",
+     "first_seen": null
+    },
+    "memo": "int"
+   },
+   "wave": "ooo",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-INT"
+    ],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {},
+    "explanation": "HOLD internal transfer A-330A -> A-330B."
+   },
+   "block": 0
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 4,
+    "ts": "2026-12-10T22:33:00+06:00",
+    "received_at": "2026-12-10T22:33:01+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-FRZ",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the payee has been confirmed as a fraudster by the analysts, then decline it as an account takeover, freeze the account, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-330A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-330A",
+    "amount": 5000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-330B",
+     "bank": "Byte City Bank",
+     "name": "B",
+     "first_seen": null
+    },
+    "memo": "int"
+   },
+   "wave": "dup",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-INT"
+    ],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {},
+    "explanation": "HOLD internal transfer A-330A -> A-330B."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 6,
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-330B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-330B",
+    "amount": 8000,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-330",
+     "bank": "City Bank",
+     "name": "F",
+     "first_seen": null
+    },
+    "memo": "out"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    },
+    "explanation": "APPROVE; A-330B had 10000 after LEGIT verdict on seq 2."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 5,
+    "ts": "2026-12-10T22:34:00+06:00",
+    "received_at": "2026-12-10T22:35:06+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-330A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "late",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 7,
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:01+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 6,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 8,
+    "ts": "2026-12-10T22:37:00+06:00",
+    "received_at": "2026-12-10T22:37:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-330B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-330B",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-330",
+     "bank": "City Bank",
+     "name": "F",
+     "first_seen": null
+    },
+    "memo": "retry"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FRZ"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-330B"
+     }
+    ],
+    "balance_after": 2000,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    },
+    "explanation": "DECLINE + FREEZE A-330B; X-330 confirmed_fraud=true."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 9,
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:38:01+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-330B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-330B",
+    "amount": 5000,
+    "source_country": "MY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 7000,
+    "explanation": "APPROVE REMITTANCE_IN into frozen A-330B."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E30B",
+    "seq": 10,
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

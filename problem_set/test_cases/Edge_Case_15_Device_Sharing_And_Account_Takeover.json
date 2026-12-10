@@ -1,0 +1,252 @@
+{
+ "night": "E-15",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-315A",
+       "customer_id": "C-315A",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-315B",
+       "customer_id": "C-315B",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-DEV-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of different customers among earlier logins or transfers of the same device in the 60 minutes before this event is 2 or more, and the latest password reset method of the customer is equal to \"CALL_CENTER\", and full minutes since the latest device change of the customer is 30 or less, then decline it as an account takeover, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-315A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-SHARED",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 3,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-315B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-SHARED",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 4,
+    "ts": "2026-12-10T22:33:00+06:00",
+    "received_at": "2026-12-10T22:33:01+06:00",
+    "type": "PASSWORD_RESET",
+    "customer": {
+     "id": "C-315B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "device_id": "D-SHARED",
+    "method": "CALL_CENTER"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 5,
+    "ts": "2026-12-10T22:34:00+06:00",
+    "received_at": "2026-12-10T22:34:01+06:00",
+    "type": "DEVICE_CHANGE",
+    "customer": {
+     "id": "C-315B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "old_device_id": "D-OLD",
+    "new_device_id": "D-SHARED"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 6,
+    "ts": "2026-12-10T22:39:00+06:00",
+    "received_at": "2026-12-10T22:39:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-315B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-315B",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-SHARED",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-315",
+     "bank": "BRAC Bank",
+     "name": "X",
+     "first_seen": null
+    },
+    "memo": "x"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-DEV-01"
+    ],
+    "actions": [],
+    "balance_after": 50000,
+    "facts": {
+     "f.dev_people_60m": 2,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.mins_since_device_change": 5
+    },
+    "explanation": "DECLINE by R-DEV-01 (ACCOUNT_TAKEOVER); shared device + CALL_CENTER reset + recent device change."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E15B",
+    "seq": 7,
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

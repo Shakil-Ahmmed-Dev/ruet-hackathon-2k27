@@ -1,0 +1,186 @@
+{
+ "night": "E-01",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E01",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-201",
+       "customer_id": "C-201",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-TYPE-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If whether the payee is new equals the number 1, then decline it as an account takeover, and don't check any further rules."
+       },
+       {
+        "id": "R-MISS-02",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the merchant's category is none of these: \"GROCERY\", then hold it for the analysts as card testing, and don't check any further rules."
+       },
+       {
+        "id": "R-NOT-03",
+        "priority": 30,
+        "enabled": true,
+        "text": "If it is not the case that the memo is something other than \"test\", and the memo contains any of these, ignoring case: \"urgent\", then hold it for the analysts as a social engineering scam, and keep checking the rest."
+       },
+       {
+        "id": "R-IS-MISS-04",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the memo is missing or null, then hold it for the analysts as a social engineering scam, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E01",
+    "seq": 2,
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-201",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "BRAC Bank",
+     "name": "A",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-IS-MISS-04"
+    ],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {
+     "counterparty.is_new": true
+    },
+    "explanation": "HOLD by R-IS-MISS-04 (SOCIAL_ENGINEERING_SCAM); event.memo is null so is_missing is true."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E01",
+    "seq": 3,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-201",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "BRAC Bank",
+     "name": "A",
+     "first_seen": null
+    },
+    "memo": ""
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 93000,
+    "facts": {
+     "counterparty.is_new": true
+    },
+    "explanation": "APPROVE by default; empty string memo is present so is_missing is false."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E01",
+    "seq": 4,
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

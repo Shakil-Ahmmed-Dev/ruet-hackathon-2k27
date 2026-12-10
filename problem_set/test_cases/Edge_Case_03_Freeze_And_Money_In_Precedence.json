@@ -1,0 +1,255 @@
+{
+ "night": "E-03",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-203",
+       "customer_id": "C-203",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FRZ-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 20000 Taka or more, then decline it as a dormant reactivation, freeze the account, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 2,
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:01+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-203",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-203",
+    "amount": 15000,
+    "biller_category": "ELECTRICITY"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000,
+    "explanation": "DECLINE at step 3 (INSUFFICIENT_FUNDS); amount 15000 exceeds available balance 10000."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 3,
+    "ts": "2026-12-10T22:34:00+06:00",
+    "received_at": "2026-12-10T22:34:01+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-203",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-203",
+    "amount": 25000,
+    "source": "ByteCorp"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 35000,
+    "explanation": "APPROVE money coming in (SALARY_CREDIT) of 25000 Taka."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 4,
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:01+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-203",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-203",
+    "amount": 20000,
+    "card_id": "CARD-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "ELECTRONICS",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-FRZ-01"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-203"
+     }
+    ],
+    "balance_after": 35000,
+    "facts": {},
+    "explanation": "DECLINE by R-FRZ-01 (DORMANT_REACTIVATION) and FREEZE A-203."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 5,
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:38:01+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-203",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-203",
+    "amount": 50000,
+    "biller_category": "GAS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 35000,
+    "explanation": "DECLINE at step 2 (ACCOUNT_FROZEN); account A-203 is frozen."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 6,
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:01+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-203",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-203",
+    "amount": 10000,
+    "source_country": "UAE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 45000,
+    "explanation": "APPROVE money coming in (REMITTANCE_IN) of 10000 Taka; credits even into frozen account."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E03",
+    "seq": 7,
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "night": "E-08",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-208",
+       "customer_id": "C-208",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-WIN-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, and the sum of the amounts of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one including this one is 15000 Taka or more, and full minutes since this customer last added this payee as a beneficiary is 1 or more, then hold it for the analysts as mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 2,
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:01+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-208",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-208",
+    "amount": 4000,
+    "biller_category": "INTERNET"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 96000,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.out_sum_30m_inc": 4000,
+     "counterparty.mins_since_beneficiary_add": null
+    },
+    "explanation": "APPROVE by default; f.out_count_10m=0, f.out_sum_30m_inc=4000."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 3,
+    "ts": "2026-12-10T22:30:01+06:00",
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-208",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-208",
+    "amount": 5000,
+    "biller_category": "GAS"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.out_sum_30m_inc": 9000,
+     "counterparty.mins_since_beneficiary_add": null
+    },
+    "explanation": "APPROVE by default; counterparty.mins_since_beneficiary_add is missing on BILL_PAY."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 4,
+    "ts": "2026-12-10T22:39:01+06:00",
+    "received_at": "2026-12-10T22:39:02+06:00",
+    "type": "BENEFICIARY_ADD",
+    "customer": {
+     "id": "C-208",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "beneficiary": {
+     "account_id": "X-800",
+     "bank": "Dutch-Bangla Bank",
+     "name": "B"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 5,
+    "ts": "2026-12-10T22:40:01+06:00",
+    "received_at": "2026-12-10T22:40:02+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-208",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 730,
+     "last_active_days": 2
+    },
+    "account_id": "A-208",
+    "amount": 6000,
+    "rail": "BEFTN",
+    "device_id": "D-8",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-800",
+     "bank": "Dutch-Bangla Bank",
+     "name": "B",
+     "first_seen": null
+    },
+    "memo": "window test"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-WIN-01"
+    ],
+    "actions": [],
+    "balance_after": 85000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.out_sum_30m_inc": 15000,
+     "counterparty.mins_since_beneficiary_add": 1
+    },
+    "explanation": "HOLD by R-WIN-01 (MULE_ACTIVITY); exact boundary [t-10m, t] includes seq 3 and excludes seq 2."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E08",
+    "seq": 6,
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "type": "SESSION_END"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

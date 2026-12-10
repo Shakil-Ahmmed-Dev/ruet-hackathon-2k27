@@ -1,0 +1,209 @@
+{
+  "night": "C01_rule_language_edges",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Rule parsing/evaluation edge cases: priority, disabled rules, stop=false, stop=true, strict types, missing fact under NOT, and open-text contains_any normalization.",
+  "coverage": [
+    "English rule compilation",
+    "priority + stable ordering",
+    "disabled rule exclusion",
+    "strict type mismatch (number vs boolean)",
+    "missing fact semantics under NOT",
+    "case-insensitive contains_any",
+    "stop flag"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C01",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-1",
+              "customer_id": "C-1",
+              "balance": 100000
+            }
+          ],
+          "rules": {
+            "version": "C01",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "R01",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer memo contains any of these, ignoring case: \"URGENT\", \"cash\", decline it as card testing and keep checking the rest."
+              },
+              {
+                "id": "R02",
+                "priority": 20,
+                "enabled": true,
+                "text": "If it is not the case that the merchant country is equal to \"BD\", hold it as social engineering scam and keep checking the rest."
+              },
+              {
+                "id": "R03",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the customer segment is one of these: \"STUDENT\", \"ELDERLY\", hold it as social engineering scam and keep checking the rest."
+              },
+              {
+                "id": "R04",
+                "priority": 40,
+                "enabled": true,
+                "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is at least 1, approve it with no fraud reason and don’t check any further rules."
+              },
+              {
+                "id": "R05",
+                "priority": 50,
+                "enabled": false,
+                "text": "If the transfer amount is equal to the number 1, decline it as account takeover and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C01",
+        "seq": 2,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 5000,
+        "rail": "NPSB",
+        "device_id": "D1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-1",
+          "bank": "Other Bank",
+          "name": "Payee X-1",
+          "first_seen": null
+        },
+        "memo": "urgent rent"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "CARD_TESTING",
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "R01",
+          "R02"
+        ],
+        "actions": [],
+        "balance_after": 100000,
+        "facts": {
+          "f.out_count_10m": 0
+        },
+        "explanation": "DECLINE by R01, R02."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C01",
+        "seq": 3,
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "ts": "2026-12-10T22:03:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 300,
+        "card_id": "CARD-1",
+        "merchant": {
+          "id": "M1",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [
+          "R04"
+        ],
+        "actions": [],
+        "balance_after": 99700,
+        "facts": {
+          "f.out_count_10m": 1
+        },
+        "explanation": "APPROVE by R04."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C01",
+        "seq": 4,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

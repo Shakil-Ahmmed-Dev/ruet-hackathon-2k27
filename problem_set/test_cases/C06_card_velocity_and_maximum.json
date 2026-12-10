@@ -1,0 +1,263 @@
+{
+  "night": "C06_card_velocity_and_maximum",
+  "path": "main",
+  "waves": [
+    {
+      "kind": "ooo",
+      "order": []
+    }
+  ],
+  "saved_reference": 0,
+  "saved_if_answered": 0,
+  "night_taka": null,
+  "description": "Card velocity: current event excluded from earlier-card count and max; inclusive window edges; decline only when count and historical maximum both satisfy the rule.",
+  "coverage": [
+    "card_cnt_5m",
+    "card_max_30m",
+    "same-card keying",
+    "current event exclusion"
+  ],
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 1,
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T03:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-7",
+              "customer_id": "C-7",
+              "balance": 50000
+            }
+          ],
+          "rules": {
+            "version": "R1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "CC",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the number of earlier card payments on this card in the 5 minutes before this event is 3 or more, and the largest earlier card payment on this card in the 30 minutes before this event is 1000 Taka or less, decline it as card testing and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 2,
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "ts": "2026-12-10T22:01:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-7",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-7",
+        "amount": 100,
+        "card_id": "CARD-7",
+        "merchant": {
+          "id": "M7",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 49900,
+        "facts": {
+          "f.card_cnt_5m": 0,
+          "f.card_max_30m": null
+        },
+        "explanation": "APPROVE by default."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 3,
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-7",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-7",
+        "amount": 100,
+        "card_id": "CARD-7",
+        "merchant": {
+          "id": "M7",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 49800,
+        "facts": {
+          "f.card_cnt_5m": 1,
+          "f.card_max_30m": 100
+        },
+        "explanation": "APPROVE by default."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 4,
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "ts": "2026-12-10T22:03:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-7",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-7",
+        "amount": 100,
+        "card_id": "CARD-7",
+        "merchant": {
+          "id": "M7",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 49700,
+        "facts": {
+          "f.card_cnt_5m": 2,
+          "f.card_max_30m": 100
+        },
+        "explanation": "APPROVE by default."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 5,
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-7",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-7",
+        "amount": 100,
+        "card_id": "CARD-7",
+        "merchant": {
+          "id": "M7",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "CARD_TESTING"
+        ],
+        "matched_rules": [
+          "CC"
+        ],
+        "actions": [],
+        "balance_after": 49700,
+        "facts": {
+          "f.card_cnt_5m": 3,
+          "f.card_max_30m": 100
+        },
+        "explanation": "DECLINE by CC."
+      }
+    },
+    {
+      "event": {
+        "session_id": "NW-C06",
+        "seq": 6,
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "ts": "2026-12-10T22:05:00+06:00",
+        "type": "SESSION_END"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ],
+  "notes": []
+}

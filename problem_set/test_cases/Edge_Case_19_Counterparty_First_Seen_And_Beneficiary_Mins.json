@@ -1,0 +1,213 @@
+{
+ "night": "E-19",
+ "path": "main",
+ "waves": [],
+ "saved_reference": 0.0,
+ "saved_if_answered": 0.0,
+ "night_taka": null,
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-E19",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 100,
+     "accounts": [
+      {
+       "account_id": "A-219A",
+       "customer_id": "C-219A",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-219B",
+       "customer_id": "C-219B",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BENEF-HOLD",
+        "priority": 10,
+        "enabled": true,
+        "when": {
+         "all": [
+          {
+           "fact": "counterparty.is_new",
+           "op": "eq",
+           "value": false
+          },
+          {
+           "fact": "counterparty.first_seen_days",
+           "op": "eq",
+           "value": 9
+          },
+          {
+           "fact": "counterparty.mins_since_beneficiary_add",
+           "op": "lte",
+           "value": 10
+          }
+         ]
+        },
+        "then": {
+         "decision": "HOLD",
+         "reason": "SOCIAL_ENGINEERING_SCAM",
+         "freeze": false
+        },
+        "stop": true
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E19",
+    "seq": 2,
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:01+06:00",
+    "type": "BENEFICIARY_ADD",
+    "customer": {
+     "id": "C-219A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "beneficiary": {
+     "account_id": "X-SHARED",
+     "bank": "BRAC",
+     "name": "Shared Payee"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E19",
+    "seq": 3,
+    "ts": "2026-12-10T22:05:59+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-219B",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-219B",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-219B",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "BRAC",
+     "name": "Shared Payee",
+     "first_seen": "2026-12-01"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 9,
+     "counterparty.mins_since_beneficiary_add": null
+    },
+    "explanation": "APPROVE by default; C-219B has no beneficiary add."
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-E19",
+    "seq": 4,
+    "ts": "2026-12-10T22:05:59+06:00",
+    "received_at": "2026-12-10T22:06:01+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-219A",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 365,
+     "last_active_days": 1
+    },
+    "account_id": "A-219A",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-219A",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-SHARED",
+     "bank": "BRAC",
+     "name": "Shared Payee",
+     "first_seen": "2026-12-01"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-BENEF-HOLD"
+    ],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 9,
+     "counterparty.mins_since_beneficiary_add": 5
+    },
+    "explanation": "HOLD by R-BENEF-HOLD."
+   }
+  }
+ ]
+}
