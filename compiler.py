@@ -213,7 +213,7 @@ class RuleCompiler:
     def __init__(self) -> None:
         self._cache: Dict[str, Dict[str, Any]] = {}
         self._client = httpx.Client(
-            timeout=httpx.Timeout(5.0, connect=2.5),
+            timeout=httpx.Timeout(6.5, connect=2.5),
             limits=httpx.Limits(max_connections=50, max_keepalive_connections=20),
             trust_env=False,
         )
@@ -244,23 +244,26 @@ class RuleCompiler:
     def _post_sync(self, url: str, headers: Dict[str, str], payload: Dict[str, Any], timeout: float) -> httpx.Response:
         return self._client.post(url, headers=headers, json=payload, timeout=timeout)
 
-    async def _call_gemini_batch(self, items: List[Dict[str, Any]], model: str, timeout: float = 4.5) -> List[Dict[str, Any]]:
+    async def _call_gemini_batch(self, items: List[Dict[str, Any]], model: str, timeout: float = 5.5) -> List[Dict[str, Any]]:
         api_key = self._next_gemini_key()
         if not api_key:
             raise CompilationError("GEMINI_API_KEY not set")
-        # FIX: plain URL (no markdown link syntax)
-        url = f"{GEMINI_BASE_URL}/{model}:generateContent"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         headers = {
             "Content-Type": "application/json",
             "x-goog-api-key": api_key,
         }
+        gen_cfg: Dict[str, Any] = {
+            "responseMimeType": "application/json",
+        }
+        if "gemini-3" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        elif "gemini-2.5" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
         payload = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": json.dumps(items, ensure_ascii=False)}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "temperature": 0,
-            },
+            "generationConfig": gen_cfg,
         }
         resp = await asyncio.to_thread(self._post_sync, url, headers, payload, timeout)
         if resp.status_code != 200:
@@ -327,15 +330,15 @@ class RuleCompiler:
             return []
         items = [{"idx": i, "text": t} for i, t in enumerate(texts)]
         primary = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-        fallback = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash")
 
         attempts = [
-            ("gemini", primary, 4.5),
-            ("gemini", primary, 2.8),
-            ("gemini", fallback, 2.5),
+            ("gemini", primary, 5.5),
+            ("gemini", "gemini-3.5-flash", 5.0),
+            ("gemini", "gemini-2.5-flash", 5.0),
+            ("gemini", "gemini-3.1-flash-lite", 4.5),
         ]
         if os.environ.get("OPENROUTER_API_KEY", "").strip():
-            attempts.append(("openrouter", "", 2.5))
+            attempts.append(("openrouter", "", 3.5))
 
         last_err: Optional[Exception] = None
         for idx, (provider, model, timeout) in enumerate(attempts):
@@ -347,7 +350,7 @@ class RuleCompiler:
                 print(f"[COMPILER_ERROR] attempt={idx} provider={provider} model={model}: {e}", flush=True)
                 last_err = e
                 if idx < len(attempts) - 1:
-                    await asyncio.sleep(0.15)
+                    await asyncio.sleep(0.1)
 
         raise CompilationError(f"Batch compilation failed: {last_err}")
 
